@@ -112,6 +112,24 @@ private struct MaskingPageContent: View {
                         Label(String(localized: "试一试脱敏预览…"), systemImage: "wand.and.stars")
                     }
 
+                    Button {
+                        guard let client = app.client else { return }
+                        Task {
+                            _ = await viewModel.exportWords(client: client, list: "words")
+                        }
+                    } label: {
+                        Label(String(localized: "导出脱敏词表到服务器…"), systemImage: "square.and.arrow.up")
+                    }
+
+                    Button {
+                        guard let client = app.client else { return }
+                        Task {
+                            _ = await viewModel.exportWords(client: client, list: "allow")
+                        }
+                    } label: {
+                        Label(String(localized: "导出白名单到服务器…"), systemImage: "checkmark.shield")
+                    }
+
                     Divider()
 
                     Button {

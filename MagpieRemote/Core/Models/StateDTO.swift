@@ -25,6 +25,8 @@ struct StateDTO: Codable, Sendable {
     var gatewayOther: JSONValue?
     /// 配置自愈恢复提示。
     var recovered: [JSONValue]?
+    /// 网关运行模式为开启时的说明（`stateJSON.gatewayWhy`）。
+    var gatewayWhy: String?
     /// `POST /api/agents/claude-folder` 创建或找到的 Claude Code 行 ID。
     var added: String?
 
@@ -59,6 +61,7 @@ struct StateDTO: Codable, Sendable {
         self.gatewayHeld = nil
         self.gatewayOther = nil
         self.recovered = nil
+        self.gatewayWhy = nil
         self.added = nil
     }
 
@@ -80,6 +83,7 @@ struct StateDTO: Codable, Sendable {
         self.gatewayHeld = try? container.decodeIfPresent(JSONValue.self, forKey: .gatewayHeld)
         self.gatewayOther = try? container.decodeIfPresent(JSONValue.self, forKey: .gatewayOther)
         self.recovered = try? container.decodeIfPresent([JSONValue].self, forKey: .recovered)
+        self.gatewayWhy = try? container.decodeIfPresent(String.self, forKey: .gatewayWhy)
         self.added = try? container.decodeIfPresent(String.self, forKey: .added)
     }
 

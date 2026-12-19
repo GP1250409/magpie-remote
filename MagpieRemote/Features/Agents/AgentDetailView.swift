@@ -362,6 +362,34 @@ private struct AgentDetailContent: View {
                 .tint(MagpieTheme.accent)
             }
 
+            if let desc = agent.localizedDescription, !desc.isEmpty {
+                Divider().background(MagpieTheme.borderSubtle)
+                Text(desc)
+                    .font(.caption)
+                    .foregroundStyle(MagpieTheme.textSecondary)
+            }
+
+            if let website = agent.website, let url = URL(string: website) {
+                Divider().background(MagpieTheme.borderSubtle)
+                Link(destination: url) {
+                    Label(String(localized: "访问官方网站"), systemImage: "safari")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MagpieTheme.accent)
+                }
+            }
+
+            if let chosenIn = agent.chosenIn, let path = chosenIn.path, !path.isEmpty {
+                Divider().background(MagpieTheme.borderSubtle)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(chosenIn.whereText ?? String(localized: "配置路径"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(MagpieTheme.textSecondary)
+                    Text(path)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(MagpieTheme.textMuted)
+                }
+            }
+
             if let menuIn = agent.menuIn, !menuIn.isEmpty {
                 Divider().background(MagpieTheme.borderSubtle)
                 HStack(spacing: 8) {

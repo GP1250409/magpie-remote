@@ -255,6 +255,8 @@ struct GroupMemberDTO: Codable, Sendable, Identifiable, Hashable {
     var efforts: [String]?
     var context: Int?
     var images: Bool?
+    /// 支持的多模态输入类型（如 `["image", "audio", "video"]`）。
+    var inputs: [String]?
     var free: Bool?
     /// 为空字符串或 nil 时支持单模型测试；`"decide"` / `"own-api"` 等不可单独测试。
     var modelTest: String?
@@ -292,11 +294,25 @@ struct GroupModelRefDTO: Codable, Sendable, Identifiable, Hashable {
     var ownFast: Bool?
     var images: Bool?
     var imagesUnknown: Bool?
+    var inputs: [String]?
     var sub: Bool?
     var free: Bool?
     var zero: Bool?
 
     var displayName: String { name ?? id }
+}
+
+/// `POST /api/groups/patterns` 返回的单个模式匹配与纠错建议（`patternSaid`）。
+struct GroupPatternCheckDTO: Codable, Sendable, Identifiable, Hashable {
+    var pattern: String
+    var clean: String?
+    var refused: String?
+    var error: String?
+    var models: [String]?
+    var meant: String?
+    var meantModels: [String]?
+
+    var id: String { pattern }
 }
 
 /// 多 Key / 多账号池。

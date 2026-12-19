@@ -97,11 +97,51 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var quotaEvery: Int?
     var cardHide: [String]?
     var noGroupTokens: Bool?
+    var noNameLinks: Bool?
     var openInTray: Bool?
     var fallbackFont: String?
     var plainNames: Bool?
     var gpuRendering: Bool?
     var inContainer: Bool?
+    /// 同步与备份独立代理（`settings.SyncProxy` / `SyncProxyCustom`）。
+    var syncProxy: String?
+    var syncProxyCustom: String?
+    /// 隧道与本机密钥保护（`settings.Tunnels` / `LocalKey`）。
+    var tunnels: Bool?
+    var localKey: Bool?
+    /// 网关模式下显式开启请求正文留存（`settings.ShowRequestText`）与当前是否实际隐藏。
+    var showRequestText: Bool?
+    var requestTextHidden: Bool?
+    /// 图片脱敏与本地 OCR 阅读器开关。
+    var redactImagesOff: Bool?
+    var redactImagesStrict: Bool?
+    var imageReaderSystem: Bool?
+    var imageReader: String?
+    /// 隐私规则插件自定义分组开关（`settingsState.privacyGroups`）。
+    var privacyGroups: [PrivacyRuleGroupDTO]?
+    /// 技能与插件安全检查总开关（`settings.SkillCheckOff`）。
+    var skillCheckOff: Bool?
+    /// 流式请求保持等待秒数与重试规则（`settings.KeepHeldAfter` / `RetryCount` / `RetryCodes` / `PassCodes`）。
+    var keepHeldAfter: Int?
+    var retryCount: Int?
+    var retryCodes: String?
+    var passCodes: String?
+    /// 更新说明弹出时机（`"off"` / `"before"` / `"after"`）。
+    var whatsNew: String?
+    /// 是否已同意使用默认模型翻译商店列表（`settings.TranslateOK`）。
+    var translateOK: Bool?
+    /// 网关密钥页是否隐藏用量行（`settings.GatewayKeysUsageHidden`）。
+    var gatewayKeysUsageHidden: Bool?
+    /// 引导用途选择（仅 DTO 兼容，不改动 iOS 端导航结构）。
+    var useFor: [String]?
+    var useForChosen: Bool?
+    var useForShown: [String]?
+    var useForLeft: [String]?
+    var useForHintOff: Bool?
+    var useForHidden: [String]?
+    var useForBack: [String]?
+    /// `/api/settings/localkey` 返回的重配报错信息（如有）。
+    var rekeyed: String?
 
     // 列表排序与折叠偏好（由 `/api/agents/arrange` 与 `/api/usage/arrange` 维护）
     var agentOrder: [String]?
@@ -209,6 +249,13 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var codexWarmAt: String?
     var codexWarmed: String?
     var claudeWarmed: String?
+    var claudeWarmAtOf: [String: String]?
+    var codexImages: String?
+    var orcaCodexAsTUI: Bool?
+    var codexAsyncApp: Bool?
+    var claudeCodeNoDownload: Bool?
+    var claudeCodeKept: Bool?
+    var pickerTiersHidden: [String]?
     var codexUsers: [String]?
     var claudeUsers: [String]?
     var desktopIsolatedClaude: Bool?
@@ -266,6 +313,8 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var checkinAt: String?
     var checkinAtOf: [String: String]?
     var checkinOff: [String]?
+    var checkinAllOff: [String]?
+    var checkinAllOffBy: [String]?
     var checkinAccounts: [CheckinAccountDTO]?
     var checkinPlugins: [PluginCheckinDTO]?
     var checkinRelays: [RelayCheckinDTO]?
@@ -431,9 +480,37 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.quotaEvery = try? container.decodeIfPresent(Int.self, forKey: .quotaEvery)
         self.cardHide = try? container.decodeIfPresent([String].self, forKey: .cardHide)
         self.noGroupTokens = try? container.decodeIfPresent(Bool.self, forKey: .noGroupTokens)
+        self.noNameLinks = try? container.decodeIfPresent(Bool.self, forKey: .noNameLinks)
         self.openInTray = try? container.decodeIfPresent(Bool.self, forKey: .openInTray)
         self.fallbackFont = try? container.decodeIfPresent(String.self, forKey: .fallbackFont)
         self.plainNames = try? container.decodeIfPresent(Bool.self, forKey: .plainNames)
+        self.syncProxy = try? container.decodeIfPresent(String.self, forKey: .syncProxy)
+        self.syncProxyCustom = try? container.decodeIfPresent(String.self, forKey: .syncProxyCustom)
+        self.tunnels = try? container.decodeIfPresent(Bool.self, forKey: .tunnels)
+        self.localKey = try? container.decodeIfPresent(Bool.self, forKey: .localKey)
+        self.showRequestText = try? container.decodeIfPresent(Bool.self, forKey: .showRequestText)
+        self.requestTextHidden = try? container.decodeIfPresent(Bool.self, forKey: .requestTextHidden)
+        self.redactImagesOff = try? container.decodeIfPresent(Bool.self, forKey: .redactImagesOff)
+        self.redactImagesStrict = try? container.decodeIfPresent(Bool.self, forKey: .redactImagesStrict)
+        self.imageReaderSystem = try? container.decodeIfPresent(Bool.self, forKey: .imageReaderSystem)
+        self.imageReader = try? container.decodeIfPresent(String.self, forKey: .imageReader)
+        self.privacyGroups = try? container.decodeIfPresent([PrivacyRuleGroupDTO].self, forKey: .privacyGroups)
+        self.skillCheckOff = try? container.decodeIfPresent(Bool.self, forKey: .skillCheckOff)
+        self.keepHeldAfter = try? container.decodeIfPresent(Int.self, forKey: .keepHeldAfter)
+        self.retryCount = try? container.decodeIfPresent(Int.self, forKey: .retryCount)
+        self.retryCodes = try? container.decodeIfPresent(String.self, forKey: .retryCodes)
+        self.passCodes = try? container.decodeIfPresent(String.self, forKey: .passCodes)
+        self.whatsNew = try? container.decodeIfPresent(String.self, forKey: .whatsNew)
+        self.translateOK = try? container.decodeIfPresent(Bool.self, forKey: .translateOK)
+        self.gatewayKeysUsageHidden = try? container.decodeIfPresent(Bool.self, forKey: .gatewayKeysUsageHidden)
+        self.useFor = try? container.decodeIfPresent([String].self, forKey: .useFor)
+        self.useForChosen = try? container.decodeIfPresent(Bool.self, forKey: .useForChosen)
+        self.useForShown = try? container.decodeIfPresent([String].self, forKey: .useForShown)
+        self.useForLeft = try? container.decodeIfPresent([String].self, forKey: .useForLeft)
+        self.useForHintOff = try? container.decodeIfPresent(Bool.self, forKey: .useForHintOff)
+        self.useForHidden = try? container.decodeIfPresent([String].self, forKey: .useForHidden)
+        self.useForBack = try? container.decodeIfPresent([String].self, forKey: .useForBack)
+        self.rekeyed = try? container.decodeIfPresent(String.self, forKey: .rekeyed)
         self.agentOrder = try? container.decodeIfPresent([String].self, forKey: .agentOrder)
         self.agentsHidden = try? container.decodeIfPresent([String].self, forKey: .agentsHidden)
         self.agentsShown = try? container.decodeIfPresent([String].self, forKey: .agentsShown)
@@ -529,6 +606,13 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.codexWarmAt = try? container.decodeIfPresent(String.self, forKey: .codexWarmAt)
         self.codexWarmed = try? container.decodeIfPresent(String.self, forKey: .codexWarmed)
         self.claudeWarmed = try? container.decodeIfPresent(String.self, forKey: .claudeWarmed)
+        self.claudeWarmAtOf = try? container.decodeIfPresent([String: String].self, forKey: .claudeWarmAtOf)
+        self.codexImages = try? container.decodeIfPresent(String.self, forKey: .codexImages)
+        self.orcaCodexAsTUI = try? container.decodeIfPresent(Bool.self, forKey: .orcaCodexAsTUI)
+        self.codexAsyncApp = try? container.decodeIfPresent(Bool.self, forKey: .codexAsyncApp)
+        self.claudeCodeNoDownload = try? container.decodeIfPresent(Bool.self, forKey: .claudeCodeNoDownload)
+        self.claudeCodeKept = try? container.decodeIfPresent(Bool.self, forKey: .claudeCodeKept)
+        self.pickerTiersHidden = try? container.decodeIfPresent([String].self, forKey: .pickerTiersHidden)
         self.codexUsers = try? container.decodeIfPresent([String].self, forKey: .codexUsers)
         self.claudeUsers = try? container.decodeIfPresent([String].self, forKey: .claudeUsers)
         self.desktopIsolatedClaude = try? container.decodeIfPresent(Bool.self, forKey: .desktopIsolatedClaude)
@@ -582,6 +666,8 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.checkinAt = try? container.decodeIfPresent(String.self, forKey: .checkinAt)
         self.checkinAtOf = try? container.decodeIfPresent([String: String].self, forKey: .checkinAtOf)
         self.checkinOff = try? container.decodeIfPresent([String].self, forKey: .checkinOff)
+        self.checkinAllOff = try? container.decodeIfPresent([String].self, forKey: .checkinAllOff)
+        self.checkinAllOffBy = try? container.decodeIfPresent([String].self, forKey: .checkinAllOffBy)
         self.checkinAccounts = try? container.decodeIfPresent([CheckinAccountDTO].self, forKey: .checkinAccounts)
         self.checkinPlugins = try? container.decodeIfPresent([PluginCheckinDTO].self, forKey: .checkinPlugins)
         self.checkinRelays = try? container.decodeIfPresent([RelayCheckinDTO].self, forKey: .checkinRelays)
@@ -607,7 +693,11 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case barkKeySet, barkServer, barkDaily, telegramChat, telegramSet, telegramAPI, discordSet, pushoverSet
         case awake = "keepAwake"
         case fullContext, defaultWindow, compactAt, agentCompacts, clientLooks
-        case codexAgentsV1, trayUsageEvery, quotaReads, quotaEvery, cardHide, noGroupTokens, openInTray, fallbackFont, plainNames, gpuRendering, inContainer
+        case codexAgentsV1, trayUsageEvery, quotaReads, quotaEvery, cardHide, noGroupTokens, noNameLinks, openInTray, fallbackFont, plainNames, gpuRendering, inContainer
+        case syncProxy, syncProxyCustom, tunnels, localKey, showRequestText, requestTextHidden
+        case redactImagesOff, redactImagesStrict, imageReaderSystem, imageReader, privacyGroups, skillCheckOff
+        case keepHeldAfter, retryCount, retryCodes, passCodes, whatsNew, translateOK, gatewayKeysUsageHidden
+        case useFor, useForChosen, useForShown, useForLeft, useForHintOff, useForHidden, useForBack, rekeyed
         case agentOrder, agentsHidden, agentsShown, usageOrder
         case otel, fx
         case disabledModels, gatewayMode, requestArchive, requestArchiveLocal
@@ -625,7 +715,9 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case mcpTelemetry, contextCap, contextCapAll, pluginPagesFolded, agentsHere, gatewayOn, gatewayWhy, gatewayPaused
         case codexAsyncCompact, codexAsyncCompactPercent, codexAutoReset, codexResetLead, codexServiceTier
         case codexTitles, codexDescriptions, codexPredictions, codexAutoReview, codexClient, codexOpen
-        case codexWarmAt, codexWarmed, claudeWarmed, codexUsers, claudeUsers, desktopIsolatedClaude, desktopLongest
+        case codexWarmAt, codexWarmed, claudeWarmed, claudeWarmAtOf, codexImages, orcaCodexAsTUI, codexAsyncApp
+        case claudeCodeNoDownload, claudeCodeKept, pickerTiersHidden
+        case codexUsers, claudeUsers, desktopIsolatedClaude, desktopLongest
         case usageAlert, balanceAlert, resetReminder, turnDoneAlert, maskAlert, dingtalkSet, serverChanSet, notifyProblem
         case allowIPs, corsOrigins, githubTokenMask, githubTokenFrom
         case searchAPIs, searchVendors, searchProvider, searchChoices, searchAuto, searchUnused, searchEfforts, searchEffortNow
@@ -633,7 +725,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case redactModelDevice, redactRouteTo, maskRouteModels, redactRules, redactActions, redactAllow
         case workbuddy, workbuddyCheckin, workbuddyCheckins, traeCheckin, traeCheckins
         case minimaxCheckin, minimaxCheckins, qoder, qoderCheckin, qoderCheckins
-        case checkinAt, checkinAtOf, checkinOff, checkinAccounts, checkinPlugins, checkinRelays, pluginCheckins, relayCheckins
+        case checkinAt, checkinAtOf, checkinOff, checkinAllOff, checkinAllOffBy, checkinAccounts, checkinPlugins, checkinRelays, pluginCheckins, relayCheckins
     }
 }
 
@@ -740,6 +832,11 @@ extension SettingsDTO {
         case "sessionTerminal": return sessionTerminal
         case "imageResolution": return imageResolution
         case "updateChannel": return updateChannel
+        case "whatsNew": return whatsNew
+        case "syncProxy": return syncProxy
+        case "retryCodes": return retryCodes
+        case "passCodes": return passCodes
+        case "codexImages": return codexImages
         case "fallbackFont": return fallbackFont
         default: return nil
         }
@@ -751,6 +848,8 @@ extension SettingsDTO {
         case "dayStart": return dayStart
         case "updateEvery": return updateEvery
         case "quotaEvery": return quotaEvery
+        case "retryCount": return retryCount
+        case "keepHeldAfter": return keepHeldAfter
         default: return nil
         }
     }
@@ -768,8 +867,20 @@ extension SettingsDTO {
         case "chineseUnits": return chineseUnits
         case "inUncached": return inUncached
         case "noGroupTokens": return noGroupTokens
+        case "noNameLinks": return noNameLinks
         case "openInTray": return openInTray
         case "hideRequestText": return hideRequestText
+        case "showRequestText": return showRequestText
+        case "redactImagesOff": return redactImagesOff
+        case "redactImagesStrict": return redactImagesStrict
+        case "imageReaderSystem": return imageReaderSystem
+        case "skillCheckOff": return skillCheckOff
+        case "tunnels": return tunnels
+        case "localKey": return localKey
+        case "translateOK": return translateOK
+        case "orcaCodexAsTUI": return orcaCodexAsTUI
+        case "claudeCodeNoDownload": return claudeCodeNoDownload
+        case "gatewayKeysUsageHidden": return gatewayKeysUsageHidden
         case "agentTelemetryOff": return agentTelemetryOff
         case "claudeCache": return claudeCacheEnabled
         case "claudeAttribution": return claudeAttributionOff.map { !$0 }
@@ -1174,6 +1285,54 @@ struct ArchivePartDTO: Codable, Sendable, Hashable {
 /// `GET /api/notices` 响应体（第三方开源许可声明）。
 struct NoticesResponseDTO: Codable, Sendable, Hashable {
     var text: String
+}
+
+/// 隐私规则插件向「隐私与安全」注入的分组开关（`privacyGroupJSON`）。
+struct PrivacyRuleGroupDTO: Codable, Sendable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var summary: String?
+    var error: String?
+    var categories: [PrivacyRuleCategoryDTO]?
+}
+
+struct PrivacyRuleCategoryDTO: Codable, Sendable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var summary: String?
+    var on: Bool
+}
+
+/// `GET/POST /api/image-reader` 本地 OCR 阅读器状态（`imageReaderJSON`）。
+struct ImageReaderStateDTO: Codable, Sendable, Hashable {
+    var on: Bool?
+    var model: String?
+    var name: String?
+    var size: String?
+    var installed: Bool?
+    var downloading: Bool?
+    var progress: Double?
+    var error: String?
+    var reader: String?
+    var system: String?
+    var models: [PrivacyModelItemDTO]?
+}
+
+/// `GET /api/ram` 服务端内存占用明细（`ramuse.Use`）。
+struct RamUsageDTO: Codable, Sendable, Hashable {
+    var total: Int64?
+    var parts: [RamUsagePartDTO]?
+    var heap: Int64?
+    var uses: [RamUsagePartDTO]?
+}
+
+struct RamUsagePartDTO: Codable, Sendable, Identifiable, Hashable {
+    var kind: String
+    var name: String?
+    var bytes: Int64
+    var count: Int?
+
+    var id: String { "\(kind)|\(name ?? "")" }
 }
 
 /// 泛型宽容包装器，用于安全吞掉任意类型的未知数组元素
