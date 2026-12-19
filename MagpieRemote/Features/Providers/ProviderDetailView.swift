@@ -7,13 +7,13 @@ struct ProviderDetailView: View {
     let providerID: String
     var viewModel: ProvidersViewModel? = nil
     @EnvironmentObject private var app: AppModel
-    @EnvironmentObject private var envViewModel: ProvidersViewModel?
+    @EnvironmentObject private var envViewModel: ProvidersViewModel
     @Environment(\.dismiss) private var dismiss
     @AppStorage("magpie_mask_accounts") private var maskAccounts = false
     @StateObject private var fallbackViewModel = ProvidersViewModel()
 
     private var activeVM: ProvidersViewModel {
-        viewModel ?? envViewModel ?? fallbackViewModel
+        viewModel ?? envViewModel
     }
 
     @State private var isTesting = false

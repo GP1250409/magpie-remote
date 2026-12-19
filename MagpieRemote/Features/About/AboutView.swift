@@ -42,7 +42,7 @@ struct AboutPageContent: View {
     }
 
     private var serverName: String? {
-        if let name = app.activeName, !name.isEmpty { return name }
+        if !app.activeName.isEmpty { return app.activeName }
         if let name = app.state?.settings?.name, !name.isEmpty { return name }
         return nil
     }

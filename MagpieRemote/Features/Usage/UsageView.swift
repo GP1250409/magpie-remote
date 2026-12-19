@@ -2323,14 +2323,23 @@ private struct TokenDistributionChart: View {
     }
 
     var body: some View {
-        Chart(slices) { slice in
-            SectorMark(
-                angle: .value("Tokens", slice.amount),
-                innerRadius: .ratio(0.68),
-                angularInset: 2.0
-            )
-            .foregroundStyle(slice.color)
-            .cornerRadius(4)
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            let lineWidth = side * 0.16
+            let total = max(slices.reduce(0) { $0 + $1.amount }, 1)
+            ZStack {
+                ForEach(Array(slices.enumerated()), id: \.element.id) { index, slice in
+                    let start = slices[..<index].reduce(0.0) { $0 + Double($1.amount) / Double(total) }
+                    let end = start + Double(slice.amount) / Double(total)
+                    Circle()
+                        .trim(from: start, to: min(end, 1.0))
+                        .stroke(slice.color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                        .padding(lineWidth / 2)
+                        .rotationEffect(.degrees(-90))
+                }
+            }
+            .frame(width: side, height: side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

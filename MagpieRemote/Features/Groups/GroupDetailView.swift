@@ -6,12 +6,12 @@ struct GroupDetailView: View {
     let groupRef: String
     var viewModel: GroupsViewModel? = nil
     @EnvironmentObject private var app: AppModel
-    @EnvironmentObject private var envViewModel: GroupsViewModel?
+    @EnvironmentObject private var envViewModel: GroupsViewModel
     @Environment(\.dismiss) private var dismiss
     @StateObject private var fallbackViewModel = GroupsViewModel()
 
     private var activeVM: GroupsViewModel {
-        viewModel ?? envViewModel ?? fallbackViewModel
+        viewModel ?? envViewModel
     }
 
     @State private var trackedGroupID: String?
