@@ -143,37 +143,18 @@ enum MagpieHaptics {
     }
 }
 
-// MARK: - 呼吸光点指示器 (固定 12×12 布局边界，仅通过 GPU 变换缩放，彻底消除相邻视图抖动与动画漂移)
+// MARK: - 状态光点指示器（静态，无动画）
+/// 说明：原版用 `withAnimation(.repeatForever)` 做“呼吸光环”，在 iOS 16 上会持续驱动
+/// 导航栏重新布局，导致左上角 logo 与右上角菜单按钮周期性抖动（约 1.4s 周期）。
+/// 改为纯静态实心圆，彻底消除该抖动。
 struct MagpiePulseDot: View {
     let color: Color
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isPulsing = false
 
     var body: some View {
-        ZStack {
-            // 中心固定实心小圆
-            Circle()
-                .fill(color)
-                .frame(width: 7, height: 7)
-
-            // 呼吸扩散光环：固定 frame，只通过 scaleEffect（GPU 渲染层变换，完全不触发布局重排）
-            if !reduceMotion {
-                Circle()
-                    .stroke(color.opacity(0.55), lineWidth: 1.2)
-                    .frame(width: 7, height: 7)
-                    .scaleEffect(isPulsing ? 2.1 : 1.0)
-                    .opacity(isPulsing ? 0 : 0.85)
-            }
-        }
-        .frame(width: 14, height: 14)
-        .onAppear {
-            guard !reduceMotion,
-                  ProcessInfo.processInfo.environment["MAGPIE_DISABLE_PULSE"] != "1"
-            else { return }
-            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
-                isPulsing = true
-            }
-        }
+        Circle()
+            .fill(color)
+            .frame(width: 7, height: 7)
+            .frame(width: 14, height: 14)
     }
 }
 
