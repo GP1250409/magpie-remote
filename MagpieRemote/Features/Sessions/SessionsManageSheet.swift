@@ -388,6 +388,21 @@ struct SessionsManageSheet: View {
             .padding(.vertical, 8)
             .background(MagpieTheme.cardSecondary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
+            Toggle(
+                String(localized: "仅搜索用户输入"),
+                isOn: Binding(
+                    get: { viewModel.searchOnlyTyped },
+                    set: { on in
+                        viewModel.searchOnlyTyped = on
+                        if sessionSearchText.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 {
+                            runSessionSearch()
+                        }
+                    }
+                )
+            )
+            .font(.caption)
+            .foregroundStyle(MagpieTheme.textSecondary)
+
             if !viewModel.searchHits.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(String(localized: "全文命中 \(viewModel.searchHits.count) 个会话"))
@@ -454,6 +469,27 @@ struct SessionsManageSheet: View {
             } else {
                 ForEach(viewModel.sessions) { session in
                     sessionRow(session)
+                }
+
+                if viewModel.hasMore {
+                    Button {
+                        guard let client = app.client else { return }
+                        Task { await viewModel.loadMore(client: client) }
+                    } label: {
+                        HStack(spacing: 6) {
+                            if viewModel.isLoading {
+                                ProgressView().controlSize(.mini)
+                            }
+                            Text(String(localized: "加载更多会话（\(viewModel.sessions.count) / \(viewModel.totalCount)）"))
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(MagpieTheme.accent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(MagpieTheme.accentSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(viewModel.isLoading)
                 }
 
                 if !selectedIDs.isEmpty {

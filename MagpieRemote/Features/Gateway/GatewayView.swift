@@ -85,7 +85,7 @@ struct GatewayView: View {
                     } else {
                         LazyVStack(spacing: 10) {
                             ForEach(filteredKeys) { key in
-                                GatewayKeyCard(key: key, currency: app.currency, onToggle: { turnOn in
+                                GatewayKeyCard(key: key, currency: app.currency, usageHidden: viewModel.usageHidden, onToggle: { turnOn in
                                     if let client = app.client {
                                         Task { await viewModel.toggle(client: client, id: key.id, turnOn: turnOn) }
                                     }
@@ -156,6 +156,18 @@ struct GatewayView: View {
                             activeModal = .accountGroups
                         } label: {
                             Label(String(localized: "账户组"), systemImage: "person.2.fill")
+                        }
+
+                        Button {
+                            if let client = app.client {
+                                let next = !viewModel.usageHidden
+                                Task { await viewModel.setUsageHidden(client: client, hidden: next) }
+                            }
+                        } label: {
+                            Label(
+                                viewModel.usageHidden ? String(localized: "显示密钥用量") : String(localized: "隐藏密钥用量"),
+                                systemImage: viewModel.usageHidden ? "eye" : "eye.slash"
+                            )
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -1563,6 +1575,7 @@ private struct GatewayLimitModelsPicker: View {
 private struct GatewayKeyCard: View {
     let key: GatewayKeyDTO
     var currency: MagpieCurrency = .usd
+    var usageHidden: Bool = false
     let onToggle: (Bool) -> Void
     let onCopy: () -> Void
     let onRotate: () -> Void
@@ -1626,6 +1639,24 @@ private struct GatewayKeyCard: View {
                             .foregroundStyle(MagpieTheme.cyan)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
                     }
+                    if let lib = key.library, !lib.isEmpty {
+                        Text("LIBRARY")
+                            .font(.system(size: 9, weight: .bold))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(MagpieTheme.green.opacity(0.15))
+                            .foregroundStyle(MagpieTheme.green)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                    }
+                    if key.noQueue == true {
+                        Text("NO QUEUE")
+                            .font(.system(size: 9, weight: .bold))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(MagpieTheme.amberSoft)
+                            .foregroundStyle(MagpieTheme.amber)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                    }
                 }
 
                 if let routing = key.routing, !routing.isEmpty {
@@ -1640,7 +1671,7 @@ private struct GatewayKeyCard: View {
                         .foregroundStyle(MagpieTheme.textMuted)
                 }
 
-                if let spend = key.spend {
+                if !usageHidden, let spend = key.spend {
                     let todayCost = spend.today?.cost ?? 0
                     let monthCost = spend.month?.cost ?? 0
                     let totalCost = spend.total?.cost ?? 0

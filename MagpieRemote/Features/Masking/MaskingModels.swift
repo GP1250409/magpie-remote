@@ -14,6 +14,8 @@ struct MaskingSummaryDTO: Codable, Sendable {
     var blocked: Int?
     var putBack: Int?
     var notPutBack: Int?
+    /// 未读出文字而按原样发送的图片计数（`maskrec.Summary.Unread`）。
+    var unread: Int?
     var hours: [Int] = []
     var kinds: [MaskingCountDTO] = []
     var by: [String: Int]?
@@ -24,7 +26,7 @@ struct MaskingSummaryDTO: Codable, Sendable {
     var since: String?
 
     enum CodingKeys: String, CodingKey {
-        case days, requests, n, distinct, warned, blocked, putBack, notPutBack
+        case days, requests, n, distinct, warned, blocked, putBack, notPutBack, unread
         case hours, kinds, by, agents, providers, values, checked, since
     }
 
@@ -74,6 +76,7 @@ struct MaskingSummaryDTO: Codable, Sendable {
         self.blocked = try? c.decodeIfPresent(Int.self, forKey: .blocked)
         self.putBack = try? c.decodeIfPresent(Int.self, forKey: .putBack)
         self.notPutBack = try? c.decodeIfPresent(Int.self, forKey: .notPutBack)
+        self.unread = try? c.decodeIfPresent(Int.self, forKey: .unread)
         self.hours = (try? c.decode([Int].self, forKey: .hours)) ?? []
         self.kinds = (try? c.decode([MaskingCountDTO].self, forKey: .kinds)) ?? []
         self.by = try? c.decodeIfPresent([String: Int].self, forKey: .by)
@@ -184,6 +187,10 @@ struct MaskingRecordDTO: Codable, Sendable, Identifiable, Hashable {
     var took: Int64?
     var snips: [String: String]?
     var back: [String: Int]?
+    /// 正文是否因服务重启/释放内存而被清除（`restarted`）。
+    var restarted: Bool?
+    /// 本条记录中包含的未读图片数。
+    var unread: Int?
 
     var id: String { key }
     var isBlocked: Bool { blocked ?? false }
@@ -227,10 +234,18 @@ struct MaskingValueDTO: Codable, Sendable, Identifiable, Hashable {
     var n: Int
     var a: String?
     var known: Bool?
+    /// 该值是否从图片 OCR 识别获得（`img`）。
+    var img: Bool?
 
     var id: String { p }
     /// masked（默认）/ warn（明文放行并记录）/ block（拦截请求）。
     var action: String { a ?? "" }
+}
+
+/// `POST /api/masking/words/export` 响应体。
+struct MaskingWordsExportDTO: Codable, Sendable, Hashable {
+    var path: String?
+    var n: Int?
 }
 
 // MARK: - 脱敏预览
@@ -837,5 +852,21 @@ final class MaskingViewModel {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { q.append(URLQueryItem(name: "q", value: trimmed)) }
         return q
+    }
+
+    /// 导出脱敏词表或永不脱敏白名单到服务器 Downloads（`POST /api/masking/words/export`）。
+    func exportWords(client: MagpieAPIClient, list: String) async -> MaskingWordsExportDTO? {
+        struct Body: Encodable { let list: String }
+        do {
+            let res: MaskingWordsExportDTO = try await client.send(
+                .post("/api/masking/words/export", body: Body(list: list)),
+                as: MaskingWordsExportDTO.self
+            )
+            MagpieHaptics.success()
+            return res
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
     }
 }

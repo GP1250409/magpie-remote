@@ -33,6 +33,7 @@ final class UsageViewModel {
 
     var usage: UsageDTO?
     var quotas: [QuotaItemDTO] = []
+    var spendCaps: [SpendCapCardDTO] = []
     var heatmap: UsageHeatmapDTO?
     var ledger: UsageLedgerDTO?
     var sessions: [SessionDTO] = []
@@ -42,6 +43,8 @@ final class UsageViewModel {
 
     var period = "today"
     var tab: UsageTab = .overview
+    /// 概览统计是否包含本地 Agent 会话调用（`via=all`），关闭表示仅统计经由 magpie 网关。
+    var viaAll = true
     var isLoading = false
     var isLedgerLoading = false
     var isHeatmapLoading = false
@@ -72,11 +75,15 @@ final class UsageViewModel {
         errorMessage = nil
         defer { isLoading = false }
         do {
+            var usageQuery = [
+                URLQueryItem(name: "period", value: period),
+                URLQueryItem(name: "tz", value: effectiveTimeZone)
+            ]
+            if viaAll {
+                usageQuery.append(URLQueryItem(name: "via", value: "all"))
+            }
             let usage: UsageDTO = try await client.send(
-                .get("/api/usage", query: [
-                    URLQueryItem(name: "period", value: period),
-                    URLQueryItem(name: "tz", value: effectiveTimeZone)
-                ]),
+                .get("/api/usage", query: usageQuery),
                 as: UsageDTO.self,
                 timeout: 60
             )
@@ -89,8 +96,31 @@ final class UsageViewModel {
         } catch {
             // 配额失败不覆盖主统计
         }
+        await loadSpendCaps(client: client)
         if resetLedger {
             await loadLedger(client: client, reset: true)
+        }
+    }
+
+    func loadSpendCaps(client: MagpieAPIClient) async {
+        if let cards = try? await client.send(.get("/api/usage/spendcaps"), as: [SpendCapCardDTO].self, timeout: 30) {
+            spendCaps = cards
+        }
+    }
+
+    func loadRecap(client: MagpieAPIClient, year: Int) async -> UsageRecapDTO? {
+        do {
+            return try await client.send(
+                .get("/api/usage/recap", query: [
+                    URLQueryItem(name: "year", value: "\(year)"),
+                    URLQueryItem(name: "tz", value: effectiveTimeZone)
+                ]),
+                as: UsageRecapDTO.self,
+                timeout: 60
+            )
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
         }
     }
 

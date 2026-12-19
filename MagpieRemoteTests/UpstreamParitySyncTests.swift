@@ -1070,4 +1070,193 @@ final class UpstreamParitySyncTests: XCTestCase {
 
         XCTAssertEqual(MagpieIconView.resolveAssetName(for: "juggler", name: "Juggler"), "juggler")
     }
+
+    // MARK: - 11. 上游 v0.1.6236..v0.1.6760 完整能力同步回归测试
+
+    @MainActor
+    func testUpstreamV6760SettingsPrivacyRetryRamAndImageReader() throws {
+        let json = """
+        {
+          "noNameLinks": true,
+          "syncProxy": "http://127.0.0.1:7890",
+          "syncProxyCustom": "http://127.0.0.1:7890",
+          "redactImagesOff": false,
+          "redactImagesStrict": true,
+          "imageReaderSystem": true,
+          "imageReader": "ppocr",
+          "tunnels": true,
+          "localKey": true,
+          "showRequestText": true,
+          "requestTextHidden": false,
+          "claudeWarmAtOf": {"alice": "07:30"},
+          "checkinAllOff": ["workbuddy|alice"],
+          "checkinAllOffBy": ["trae"],
+          "claudeCodeNoDownload": true,
+          "claudeCodeKept": true,
+          "keepHeldAfter": 5,
+          "retryCount": 3,
+          "retryCodes": "429, 500-599",
+          "passCodes": "400, 404",
+          "skillCheckOff": false,
+          "whatsNew": "after",
+          "translateOK": true,
+          "codexImages": "openai/gpt-image-2",
+          "orcaCodexAsTUI": true,
+          "codexAsyncApp": true,
+          "useFor": ["sub", "spend"],
+          "useForChosen": true,
+          "useForShown": ["usage"],
+          "useForLeft": ["library"],
+          "useForHintOff": true,
+          "useForHidden": ["masking"],
+          "useForBack": ["routing"],
+          "gatewayKeysUsageHidden": true,
+          "pickerTiersHidden": ["claude"],
+          "privacyGroups": [
+            {
+              "id": "pack-1",
+              "name": "Enterprise",
+              "categories": [{"id": "c1", "name": "Order IDs", "on": true}]
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+
+        let s = try JSONDecoder().decode(SettingsDTO.self, from: json)
+        XCTAssertEqual(s.noNameLinks, true)
+        XCTAssertEqual(s.syncProxy, "http://127.0.0.1:7890")
+        XCTAssertEqual(s.redactImagesStrict, true)
+        XCTAssertEqual(s.imageReaderSystem, true)
+        XCTAssertEqual(s.imageReader, "ppocr")
+        XCTAssertEqual(s.tunnels, true)
+        XCTAssertEqual(s.localKey, true)
+        XCTAssertEqual(s.showRequestText, true)
+        XCTAssertEqual(s.claudeWarmAtOf?["alice"], "07:30")
+        XCTAssertEqual(s.checkinAllOff, ["workbuddy|alice"])
+        XCTAssertEqual(s.checkinAllOffBy, ["trae"])
+        XCTAssertEqual(s.claudeCodeNoDownload, true)
+        XCTAssertEqual(s.claudeCodeKept, true)
+        XCTAssertEqual(s.keepHeldAfter, 5)
+        XCTAssertEqual(s.retryCount, 3)
+        XCTAssertEqual(s.retryCodes, "429, 500-599")
+        XCTAssertEqual(s.passCodes, "400, 404")
+        XCTAssertEqual(s.whatsNew, "after")
+        XCTAssertEqual(s.translateOK, true)
+        XCTAssertEqual(s.codexImages, "openai/gpt-image-2")
+        XCTAssertEqual(s.orcaCodexAsTUI, true)
+        XCTAssertEqual(s.useFor, ["sub", "spend"])
+        XCTAssertEqual(s.useForChosen, true)
+        XCTAssertEqual(s.useForHidden, ["masking"])
+        XCTAssertEqual(s.gatewayKeysUsageHidden, true)
+        XCTAssertEqual(s.pickerTiersHidden, ["claude"])
+        XCTAssertEqual(s.privacyGroups?.first?.categories?.first?.on, true)
+
+        let ramJSON = """
+        {"total": 524288000, "heap": 104857600, "parts": [{"kind": "main", "bytes": 262144000, "count": 1}], "uses": [{"kind": "pkg", "name": "gateway", "bytes": 41943040}]}
+        """.data(using: .utf8)!
+        let ram = try JSONDecoder().decode(RamUsageDTO.self, from: ramJSON)
+        XCTAssertEqual(ram.total, 524_288_000)
+        XCTAssertEqual(ram.uses?.first?.name, "gateway")
+
+        let ocrJSON = """
+        {"on": true, "model": "pp-ocr", "installed": true, "reader": "ppocr", "system": "vision"}
+        """.data(using: .utf8)!
+        let ocr = try JSONDecoder().decode(ImageReaderStateDTO.self, from: ocrJSON)
+        XCTAssertEqual(ocr.on, true)
+        XCTAssertEqual(ocr.reader, "ppocr")
+    }
+
+    @MainActor
+    func testUpstreamV6760ProvidersGroupsUsageAgentsPluginsMaskingSessionsAndIcons() throws {
+        // Provider & Served Check
+        let pJSON = """
+        {
+          "id": "deepseek",
+          "name": "DeepSeek",
+          "noQueue": true,
+          "imageSide": 2048,
+          "limitRestCap": 60,
+          "retryInPlaceOff": true,
+          "retryCount": 2,
+          "retryCodes": "429,503",
+          "passCodes": "400",
+          "servedCheck": true,
+          "draws": 2,
+          "filmIds": ["veo-3"],
+          "filmNames": {"veo-3": "Veo 3"},
+          "hiddenVideomakers": ["old-v"],
+          "matched": ["deepseek-chat"],
+          "models": [{"id": "deepseek-chat", "whole": 131072, "peakHours": {"now": true, "hours": [[8, 22]]}}]
+        }
+        """.data(using: .utf8)!
+        let provider = try JSONDecoder().decode(ProviderDTO.self, from: pJSON)
+        XCTAssertEqual(provider.noQueue, true)
+        XCTAssertEqual(provider.imageSide, 2048)
+        XCTAssertEqual(provider.limitRestCap, 60)
+        XCTAssertEqual(provider.retryInPlaceOff, true)
+        XCTAssertEqual(provider.servedCheck, true)
+        XCTAssertEqual(provider.models?.first?.whole, 131_072)
+        XCTAssertEqual(provider.models?.first?.peakHours?.now, true)
+
+        let servedStatsJSON = """
+        {"provider":"codex","models":["gpt-5"],"accounts":[{"account":"a@b.com","model":"gpt-5","n":12,"moved":2,"served":"gpt-4o","tps":45.2,"speed_n":10}]}
+        """.data(using: .utf8)!
+        let servedStats = try JSONDecoder().decode(ServedStatsResponseDTO.self, from: servedStatsJSON)
+        XCTAssertEqual(servedStats.accounts?.first?.moved, 2)
+        XCTAssertEqual(servedStats.accounts?.first?.speedN, 10)
+
+        let patternJSON = """
+        [{"pattern":"claude-*","clean":"claude-.*","models":["claude-sonnet-4-6"],"meant":"claude-.*","meantModels":["claude-sonnet-4-6"]}]
+        """.data(using: .utf8)!
+        let patterns = try JSONDecoder().decode([GroupPatternCheckDTO].self, from: patternJSON)
+        XCTAssertEqual(patterns.first?.clean, "claude-.*")
+
+        // Usage fast bolts + Recap + SpendCaps
+        let rowFast = try JSONDecoder().decode(UsageLedgerRowDTO.self, from: Data(#"{"model":"gpt-5","tier_sent":"priority","upstream_status":200,"asked_effort":"high","usage_unknown":false,"request_type":"chat"}"#.utf8))
+        XCTAssertEqual(rowFast.fastBoltCount, 1)
+        XCTAssertEqual(rowFast.askedEffort, "high")
+        let rowUltra = try JSONDecoder().decode(UsageLedgerRowDTO.self, from: Data(#"{"model":"gpt-5","tier_served":"ultrafast"}"#.utf8))
+        XCTAssertEqual(rowUltra.fastBoltCount, 2)
+
+        let recapJSON = """
+        {"year":2026,"from":"2026-01-01","to":"2026-12-19","years":[2026,2025],"calls":500,"input":10000,"output":5000,"days":120,"busiest":{"day":"2026-09-01","tokens":2000},"models":[{"id":"claude","tokens":15000}]}
+        """.data(using: .utf8)!
+        let recap = try JSONDecoder().decode(UsageRecapDTO.self, from: recapJSON)
+        XCTAssertEqual(recap.year, 2026)
+        XCTAssertEqual(recap.totalTokens, 15_000)
+        XCTAssertEqual(recap.busiest?.displayDate, "2026-09-01")
+
+        let spendCaps = try JSONDecoder().decode([SpendCapCardDTO].self, from: Data(#"[{"id":"spend:openai:budget|day","provider":"openai","name":"OpenAI","period":"day","amount":10,"spent":7.5,"held":false}]"#.utf8))
+        XCTAssertEqual(spendCaps.first?.ratio ?? 0, 0.75, accuracy: 0.001)
+
+        // GatewayKey + Plugin + Masking + Sessions + Library + RemoteAgents + Icons
+        let keysResp = try JSONDecoder().decode(GatewayKeysResponseDTO.self, from: Data(#"{"usageHidden":true,"keys":[{"id":"k1","library":"rw","noQueue":true}]}"#.utf8))
+        XCTAssertEqual(keysResp.usageHidden, true)
+        XCTAssertEqual(keysResp.keys.first?.library, "rw")
+        XCTAssertEqual(keysResp.keys.first?.noQueue, true)
+
+        let plugin = try JSONDecoder().decode(PluginEntryDTO.self, from: Data(#"{"spec":"@community/pii","isPrivacy":true,"auto":false,"autoWanted":true,"pinned":false,"risk":true,"riskNote":"Unofficial","idle":{"reason":"unused","days":42}}"#.utf8))
+        XCTAssertEqual(PluginKindFilter.of(plugin), .privacy)
+        XCTAssertEqual(plugin.autoWanted, true)
+        XCTAssertEqual(plugin.risk, true)
+        XCTAssertEqual(plugin.idle?.days, 42)
+
+        let exportWords = try JSONDecoder().decode(MaskingWordsExportDTO.self, from: Data(#"{"path":"~/Downloads/words.txt","n":12}"#.utf8))
+        XCTAssertEqual(exportWords.n, 12)
+
+        let manage = try JSONDecoder().decode(SessionsManageDTO.self, from: Data(#"{"total":1200,"more":true,"agents":[{"agent":"opencode","count":10,"permanent":true}]}"#.utf8))
+        XCTAssertEqual(manage.total, 1200)
+        XCTAssertEqual(manage.more, true)
+        XCTAssertEqual(manage.agents?.first?.permanent, true)
+
+        let unused = try JSONDecoder().decode(UnusedMCPServersResponseDTO.self, from: Data(#"{"servers":[{"name":"old-mcp","days":35}]}"#.utf8))
+        XCTAssertEqual(unused.servers.first?.days, 35)
+
+        let remote = try JSONDecoder().decode(RemoteAgentsResponseDTO.self, from: Data(#"{"agents":[{"device":"mac-mini","name":"Claude Code","agent":"claude","calls":42}],"devices":[{"id":"d1","name":"Office Mac","agents":[{"name":"Codex","model":"gpt-5"}]}]}"#.utf8))
+        XCTAssertEqual(remote.agents.first?.calls, 42)
+        XCTAssertEqual(remote.devices.first?.agents.first?.model, "gpt-5")
+
+        XCTAssertEqual(MagpieIconView.resolveAssetName(for: "deeptutor-color", name: "DeepTutor"), "deeptutor-color")
+        XCTAssertEqual(MagpieIconView.resolveAssetName(for: "nextai-translator", name: "NextAI Translator"), "nextai-translator")
+    }
 }

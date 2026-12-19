@@ -17,7 +17,7 @@ struct MagpieIconView: View {
         "factory", "feynman", "friendli", "fx", "giteeai", "github", "githubcopilot",
         "glama", "gmicloud", "goose", "grok", "groq", "hermes", "inference", "jina",
         "juggler", "kigi", "kilo", "kilocode", "kimi", "lambda", "liquid", "llamacpp", "llmapi",
-        "lmstudio", "longcat", "mimocode", "moonshot", "mu", "nebius", "nousresearch",
+        "lmstudio", "longcat", "mimocode", "moonshot", "mu", "nebius", "nextai-translator", "nousresearch",
         "obsidian", "oi", "ollama", "omlx", "omo", "omp", "openai", "opencode",
         "openrouter", "openwebui", "paimon", "parasail", "paseo", "pi", "poe", "prime-agent",
         "qoder", "raycast", "reka", "replicate", "roocode", "stepfun", "synthetic",
@@ -222,6 +222,10 @@ struct MagpieIconView: View {
             candidates.append("paseo")
         } else if lowerName == "wox" || lowerName.hasPrefix("wox ") || lowerName.hasSuffix(" wox") || lowerName.contains("wox-launcher") {
             candidates.append("wox")
+        } else if lowerName.contains("deeptutor") {
+            candidates.append("deeptutor-color")
+        } else if lowerName.contains("nextai") {
+            candidates.append("nextai-translator")
         }
 
         // 验证 Asset Catalog 中是否存在

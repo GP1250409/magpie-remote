@@ -38,6 +38,9 @@ struct SettingsModalState: Sendable {
     var showingSearchAndCheckin = false
     var showingAdvancedGateway = false
     var showingServerWhatsNew = false
+    var showingImageReader = false
+    var showingRamUsage = false
+    var showingNetworkAndRetry = false
     var showingBackupSheet = false
     var pendingBackupPath: String?
     var backupPath: String?
@@ -154,7 +157,8 @@ struct SettingsPageContent: View {
                 SettingsPrivacySectionView(
                     viewModel: viewModel,
                     onUpdateBool: updateBool,
-                    onOpenPrivacyModel: { modals.showingPrivacyModel = true }
+                    onOpenPrivacyModel: { modals.showingPrivacyModel = true },
+                    onOpenImageReader: { modals.showingImageReader = true }
                 )
                 SettingsObservabilitySectionView(viewModel: viewModel)
                 SettingsBackupSectionView(
@@ -166,7 +170,8 @@ struct SettingsPageContent: View {
                 SettingsUpstreamHubSectionView(
                     onOpenHelperModels: { modals.showingHelperModels = true },
                     onOpenSearchAndCheckin: { modals.showingSearchAndCheckin = true },
-                    onOpenAdvancedGateway: { modals.showingAdvancedGateway = true }
+                    onOpenAdvancedGateway: { modals.showingAdvancedGateway = true },
+                    onOpenNetworkAndRetry: { modals.showingNetworkAndRetry = true }
                 )
                 SettingsDavsyncSectionView(
                     davsyncStatus: modals.davsyncStatus,
@@ -177,6 +182,7 @@ struct SettingsPageContent: View {
                     viewModel: viewModel,
                     onUpdateString: updateString,
                     onOpenServerWhatsNew: { modals.showingServerWhatsNew = true },
+                    onOpenRamUsage: { modals.showingRamUsage = true },
                     onRequestRestart: { modals.showingRestartConfirm = true },
                     onRequestDisconnect: { modals.showingDisconnect = true }
                 )
@@ -427,6 +433,15 @@ private struct SettingsExtendedSheetsModifier: ViewModifier {
             .sheet(isPresented: $modals.showingAdvancedGateway) {
                 SettingsAdvancedGatewayAndAlertsSheet(viewModel: viewModel)
             }
+            .sheet(isPresented: $modals.showingImageReader) {
+                SettingsImageReaderSheet(viewModel: viewModel)
+            }
+            .sheet(isPresented: $modals.showingRamUsage) {
+                SettingsRamUsageSheet(viewModel: viewModel)
+            }
+            .sheet(isPresented: $modals.showingNetworkAndRetry) {
+                SettingsNetworkAndRetrySheet(viewModel: viewModel)
+            }
     }
 }
 
@@ -632,7 +647,9 @@ private struct SettingsAppearanceSectionView: View {
                     ("zh", "简体中文"),
                     ("zh-TW", "繁體中文"),
                     ("en", "English"),
-                    ("ja", "日本語")
+                    ("ja", "日本語"),
+                    ("ko", "한국어"),
+                    ("de", "Deutsch")
                 ]
             )
             SettingsRowDividerView()
@@ -1299,13 +1316,14 @@ private struct SettingsPrivacySectionView: View {
     let viewModel: SettingsViewModel
     let onUpdateBool: (String, Bool) -> Void
     let onOpenPrivacyModel: () -> Void
+    let onOpenImageReader: () -> Void
 
     private var settings: SettingsDTO? {
         viewModel.settings ?? app.state?.settings
     }
 
     var body: some View {
-        SettingsSectionContainer(String(localized: "隐私与脱敏"), icon: "shield.lefthalf.filled", tint: MagpieTheme.green) {
+        SettingsSectionContainer(String(localized: "隐私与安全"), icon: "shield.lefthalf.filled", tint: MagpieTheme.green) {
             SettingsToggleRowView(
                 title: String(localized: "启用脱敏"),
                 subtitle: String(localized: "请求离开设备前替换凭证与密钥"),
@@ -1353,6 +1371,71 @@ private struct SettingsPrivacySectionView: View {
                 tint: MagpieTheme.amber,
                 isOn: SettingsBindings.bool(from: settings, key: "hideRequestText", fallback: false, onSet: onUpdateBool)
             )
+            SettingsRowDividerView()
+            SettingsToggleRowView(
+                title: String(localized: "网关模式显示请求正文"),
+                subtitle: String(localized: "仅在共享网关模式下生效，默认不记录调用方提示词"),
+                icon: "eye.fill",
+                tint: MagpieTheme.cyan,
+                isOn: SettingsBindings.bool(from: settings, key: "showRequestText", fallback: false, onSet: onUpdateBool)
+            )
+            SettingsRowDividerView()
+            SettingsToggleRowView(
+                title: String(localized: "检查插件与技能安全"),
+                subtitle: String(localized: "安装及加载前扫描潜在风险代码与提示词"),
+                icon: "checkmark.shield.fill",
+                tint: MagpieTheme.green,
+                isOn: Binding(
+                    get: { !(settings?.skillCheckOff ?? false) },
+                    set: { onUpdateBool("skillCheckOff", !$0) }
+                )
+            )
+            SettingsRowDividerView()
+            SettingsToggleRowView(
+                title: String(localized: "图片文字脱敏"),
+                subtitle: String(localized: "请求离开本机前识别并遮盖图片内的敏感文字"),
+                icon: "photo.badge.checkmark",
+                tint: MagpieTheme.accent,
+                isOn: Binding(
+                    get: { !(settings?.redactImagesOff ?? false) },
+                    set: { onUpdateBool("redactImagesOff", !$0) }
+                )
+            )
+            SettingsRowDividerView()
+            SettingsToggleRowView(
+                title: String(localized: "图片无法读取时拦截"),
+                subtitle: String(localized: "OCR 不可用或图片无法解析时阻止原图直接外发"),
+                icon: "exclamationmark.shield.fill",
+                tint: MagpieTheme.red,
+                isOn: SettingsBindings.bool(from: settings, key: "redactImagesStrict", fallback: false, onSet: onUpdateBool)
+            )
+            SettingsRowDividerView()
+            SettingsNavRowView(
+                title: String(localized: "本地图片 OCR 阅读器"),
+                subtitle: String(localized: "管理 PP-OCR 模型或切换至系统内置识别"),
+                icon: "text.viewfinder",
+                tint: MagpieTheme.cyan,
+                action: onOpenImageReader
+            ) {
+                if let reader = settings?.imageReader, !reader.isEmpty {
+                    MagpieStatusChip(text: reader, color: MagpieTheme.cyan)
+                }
+            }
+            if let groups = settings?.privacyGroups, !groups.isEmpty {
+                ForEach(groups) { group in
+                    if let cats = group.categories, !cats.isEmpty {
+                        ForEach(cats) { cat in
+                            SettingsRowDividerView()
+                            SettingsInfoRowView(
+                                title: "\(group.name) · \(cat.name)",
+                                value: cat.on ? String(localized: "已启用") : String(localized: "已关闭"),
+                                icon: "shield.fill",
+                                tint: cat.on ? MagpieTheme.green : MagpieTheme.textMuted
+                            )
+                        }
+                    }
+                }
+            }
             SettingsRowDividerView()
             SettingsToggleRowView(
                 title: String(localized: "关闭全部 Agent 遥测"),
@@ -1638,6 +1721,7 @@ private struct SettingsUpstreamHubSectionView: View {
     let onOpenHelperModels: () -> Void
     let onOpenSearchAndCheckin: () -> Void
     let onOpenAdvancedGateway: () -> Void
+    let onOpenNetworkAndRetry: () -> Void
 
     var body: some View {
         SettingsSectionContainer(String(localized: "多模态、搜索与进阶控制"), icon: "slider.horizontal.3", tint: MagpieTheme.accent) {
@@ -1670,6 +1754,17 @@ private struct SettingsUpstreamHubSectionView: View {
                 tint: MagpieTheme.amber,
                 verticalPadding: 13,
                 action: onOpenAdvancedGateway
+            ) {
+                EmptyView()
+            }
+            SettingsRowDividerView()
+            SettingsNavRowView(
+                title: String(localized: "隧道、本机密钥、重试规则与更新时机"),
+                subtitle: String(localized: "配置 Tunnels、LocalKey、同步代理、重试状态码、保活等待与更新说明时机"),
+                icon: "arrow.triangle.branch",
+                tint: MagpieTheme.purple,
+                verticalPadding: 13,
+                action: onOpenNetworkAndRetry
             ) {
                 EmptyView()
             }
@@ -1735,6 +1830,7 @@ private struct SettingsAboutSectionView: View {
     @Bindable var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onOpenServerWhatsNew: () -> Void
+    let onOpenRamUsage: () -> Void
     let onRequestRestart: () -> Void
     let onRequestDisconnect: () -> Void
 
@@ -1778,6 +1874,16 @@ private struct SettingsAboutSectionView: View {
                 icon: "doc.plaintext.fill",
                 tint: MagpieTheme.cyan,
                 action: onOpenServerWhatsNew
+            ) {
+                EmptyView()
+            }
+            SettingsRowDividerView()
+            SettingsNavRowView(
+                title: String(localized: "服务端内存占用"),
+                subtitle: String(localized: "查看进程常驻内存与 Go 堆按包分布"),
+                icon: "memorychip",
+                tint: MagpieTheme.purple,
+                action: onOpenRamUsage
             ) {
                 EmptyView()
             }

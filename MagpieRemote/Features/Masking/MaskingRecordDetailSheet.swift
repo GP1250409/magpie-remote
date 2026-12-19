@@ -72,6 +72,23 @@ struct MaskingRecordDetailSheet: View {
                         blockedBannerCard
                     }
 
+                    if record.restarted == true || (record.unread ?? 0) > 0 {
+                        HStack(spacing: 8) {
+                            Image(systemName: "info.circle.fill")
+                                .foregroundStyle(MagpieTheme.amber)
+                            Text(
+                                record.restarted == true
+                                    ? String(localized: "正文缓存已在服务重启或内存回收后释放。")
+                                    : String(localized: "本条请求包含 \(record.unread ?? 0) 张未能识别文字的原图。")
+                            )
+                            .font(.caption)
+                            .foregroundStyle(MagpieTheme.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(MagpieTheme.amberSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
                     contentDiffCard
 
                     howMaskedCard
