@@ -114,7 +114,7 @@ CI/CD is defined in [`.github/workflows/release.yml`](.github/workflows/release.
 - **Triggers** — every push to `main`, push a `v*` tag, publish a Release, or run the workflow manually.
 - **Version** — main pushes automatically bump the patch version from the latest `v*` tag; tag pushes and manual runs can set an exact version.
 - **Build** — On a `macos-26` runner, Xcode 26 creates an unsigned archive, exports `MagpieRemote.ipa`, and generates a SHA256 checksum.
-- **Release** — every successful run creates or updates a GitHub Release with commit-based release notes plus `MagpieRemote.ipa` and its SHA256 checksum.
+- **Release** — every successful run creates or updates a GitHub Release with commit-based release notes, `MagpieRemote.ipa`, its SHA256 checksum, and `altstore-source.json` (AltStore / SideStore source keeping the latest 10 versions).
 
 ## 🤝 Contributing
 
