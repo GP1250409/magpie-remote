@@ -167,7 +167,7 @@ struct AgentsView: View {
                     Button {
                         showingServers = true
                     } label: {
-                        MagpieLogoView(size: 22, showText: false)
+                        MagpieLogoView(size: 22, showText: false, isAnimated: false)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "多服务器管理"))
