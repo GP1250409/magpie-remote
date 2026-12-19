@@ -1,22 +1,20 @@
 import Foundation
-import SwiftData
-import Observation
+import Combine
 
 /// 添加/编辑连接的表单 ViewModel：草稿、校验、保存（SwiftData + Keychain + 激活）。
-@Observable
 @MainActor
-final class ConnectionEditViewModel {
-    var name: String
-    var urlString: String
-    var key: String
-    var validationError: String?
-    var isSaving = false
+final class ConnectionEditViewModel: ObservableObject {
+    @Published var name: String
+    @Published var urlString: String
+    @Published var key: String
+    @Published var validationError: String?
+    @Published var isSaving = false
 
     // mTLS 三件套：magpie 签发的 client.pem / client-key.pem / ca.pem
-    var clientCertPEM: String?
-    var clientKeyPEM: String?
-    var caPEM: String?
-    var certificateError: String?
+    @Published var clientCertPEM: String?
+    @Published var clientKeyPEM: String?
+    @Published var caPEM: String?
+    @Published var certificateError: String?
 
     private let editing: Connection?
     private let certificateAccount: String
@@ -109,7 +107,7 @@ final class ConnectionEditViewModel {
         certificateError = nil
     }
 
-    func save(context: ModelContext, app: AppModel) async -> Bool {
+    func save(app: AppModel) async -> Bool {
         validationError = nil
         certificateError = nil
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -169,7 +167,7 @@ final class ConnectionEditViewModel {
             connection = editing
         } else {
             connection = Connection(name: trimmedName, urlString: normalizedURL)
-            context.insert(connection)
+            ConnectionStore.shared.insert(connection)
         }
         if !effectiveKey.isEmpty {
             KeychainStore.save(effectiveKey, for: connection.id.uuidString)
@@ -187,7 +185,7 @@ final class ConnectionEditViewModel {
                 ClientCertificateStore.delete(for: certificateAccount)
             }
         }
-        try? context.save()
+        ConnectionStore.shared.save()
 
         await app.activate(id: connection.id, name: connection.name, urlString: connection.urlString)
         return true

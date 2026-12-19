@@ -147,9 +147,9 @@ struct AgentPreviewLineDTO: Codable, Sendable, Identifiable, Hashable {
 // MARK: - Agent CLI 版本管理 & 未安装 Agent 安装指引 Sheet
 
 struct AgentCLIManagerSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: AgentsViewModel
+    @ObservedObject var viewModel: AgentsViewModel
 
     @State private var updatingID: String?
     @State private var copiedCommand: String?
@@ -234,7 +234,7 @@ struct AgentCLIManagerSheet: View {
             .navigationTitle(String(localized: "Agent CLI 与安装"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         Task { await reload() }
                     } label: {
@@ -414,10 +414,10 @@ struct AgentCLIManagerSheet: View {
 
 struct AgentDisconnectPreviewSheet: View {
     let agent: AgentDTO
-    var viewModel: AgentsViewModel
+    @ObservedObject var viewModel: AgentsViewModel
     let onConfirmDisconnect: () -> Void
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var preview: AgentDisconnectPreviewDTO?
     @State private var isLoading = true
@@ -549,10 +549,10 @@ struct AgentDisconnectPreviewSheet: View {
 // MARK: - 添加另一个 Claude Code 独立目录 Sheet（POST /api/agents/claude-folder，eb8e293e）
 
 struct ClaudeFolderAddSheet: View {
-    var viewModel: AgentsViewModel
+    @ObservedObject var viewModel: AgentsViewModel
     var onCreated: ((String) -> Void)? = nil
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var folderName = ""

@@ -83,8 +83,8 @@ struct KeyBalanceAuthSheet: View {
 /// 按 Agent 固定此 Provider 的默认账号 / Key（`POST /api/provider/agentaccount`）。
 struct AgentAccountBindingSheet: View {
     let provider: ProviderDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     private var accountChoices: [(id: String, label: String)] {
@@ -151,8 +151,8 @@ struct AgentAccountBindingSheet: View {
 /// 管理可访问此 Provider 的 Gateway Key（`GET/POST /api/provider-keys`）。
 struct ProviderGatewayKeysSheet: View {
     let provider: ProviderDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var keys: [ProviderGatewayKeyDTO] = []
@@ -269,8 +269,8 @@ struct ProviderGatewayKeysSheet: View {
 
 /// 后台隐藏运行的 Claude Code 桥接进程与实时终端画面（`GET /api/claude/screens`）。
 struct ClaudeScreensSheet: View {
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var snapshot: ClaudeRunsDTO?
@@ -364,7 +364,7 @@ struct ClaudeScreensSheet: View {
             .navigationTitle(String(localized: "Claude 运行画面"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         reload()
                     } label: {
@@ -393,8 +393,8 @@ struct ClaudeScreensSheet: View {
 /// 单个模型的全局自定义定价面板（`GET/POST /api/model-price`，可在 Provider 与 Usage 页面复用）。
 struct ModelPriceSheet: View {
     let modelID: String
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var inputDraft = ""
@@ -713,8 +713,8 @@ struct OpenRouterEndpointsSheet: View {
     let providerID: String
     let modelID: String
     let currentUpstream: String
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var endpoints: [OpenRouterEndpointDTO] = []
@@ -835,8 +835,8 @@ struct OpenRouterEndpointsSheet: View {
 
 /// 全局禁用模型管理面板（`POST /api/settings/disabled-models`）。
 struct DisabledModelsSheet: View {
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var models: [String] = []

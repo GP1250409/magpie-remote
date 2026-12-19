@@ -4,8 +4,8 @@ import UIKit
 /// Settings：与官方 Web 端一致的设置中心，采用原生 Apple 分组卡片布局。
 /// 各业务区块拆分为独立的轻量子视图结构体，避免深层泛型 `TupleView` 与长修饰符链叠加造成主线程栈溢出。
 struct SettingsView: View {
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = SettingsViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = SettingsViewModel()
     @State private var modals = SettingsModalState()
 
     var body: some View {
@@ -110,8 +110,8 @@ struct SettingsModalState: Sendable {
 // MARK: - 设置页主体滚动容器（独立结构体，保持极小值类型体积）
 
 struct SettingsPageContent: View {
-    @Environment(AppModel.self) private var app
-    @Bindable var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     @Binding var modals: SettingsModalState
 
     var body: some View {
@@ -260,8 +260,8 @@ struct SettingsPageContent: View {
 // MARK: - 弹窗与告警修饰符（拆分修饰符链，消除重复嵌套与 Sheet/Alert 竞争）
 
 private struct SettingsPresentationsModifier: ViewModifier {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     @Binding var modals: SettingsModalState
 
     func body(content: Content) -> some View {
@@ -272,8 +272,8 @@ private struct SettingsPresentationsModifier: ViewModifier {
 }
 
 private struct SettingsAlertsModifier: ViewModifier {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     @Binding var modals: SettingsModalState
 
     func body(content: Content) -> some View {
@@ -325,9 +325,9 @@ private struct SettingsAlertsModifier: ViewModifier {
 }
 
 private struct SettingsSheetsModifier: ViewModifier {
-    let viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
     @Binding var modals: SettingsModalState
-    let app: AppModel
+    @ObservedObject var app: AppModel
 
     func body(content: Content) -> some View {
         content
@@ -395,7 +395,7 @@ private struct SettingsSheetsModifier: ViewModifier {
 }
 
 private struct SettingsExtendedSheetsModifier: ViewModifier {
-    var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
     @Binding var modals: SettingsModalState
 
     func body(content: Content) -> some View {
@@ -433,8 +433,8 @@ private struct SettingsExtendedSheetsModifier: ViewModifier {
 // MARK: - 服务器头部与提示横幅
 
 private struct SettingsServerHeroCard: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     private var settings: SettingsDTO? {
         viewModel.settings ?? app.state?.settings
@@ -572,8 +572,8 @@ private struct SettingsStatusBannersView: View {
 // MARK: - 外观与语言
 
 private struct SettingsAppearanceSectionView: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onUpdateInt: (String, Int) -> Void
 
@@ -684,7 +684,7 @@ private struct SettingsAppearanceSectionView: View {
         .onAppear {
             syncDrafts(from: loadedSettings ?? settings)
         }
-        .onChange(of: loadedSettings) { _, newValue in
+        .onChange(of: loadedSettings) { newValue in
             syncDrafts(from: newValue)
         }
     }
@@ -749,8 +749,8 @@ struct SettingsThemeRowView: View {
 // MARK: - 用量与货币
 
 private struct SettingsUsageSectionView: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onUpdateInt: (String, Int) -> Void
     let onUpdateBool: (String, Bool) -> Void
@@ -913,8 +913,8 @@ private struct SettingsUsageSectionView: View {
 // MARK: - 网络与共享
 
 private struct SettingsNetworkSectionView: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateBool: (String, Bool) -> Void
     let onOpenProxies: () -> Void
     let onOpenAlertChannels: () -> Void
@@ -1021,7 +1021,7 @@ private struct SettingsNetworkSectionView: View {
 // MARK: - 模型与优化（拆分为两个轻量分组，杜绝 20+ 子项巨型 TupleView）
 
 private struct SettingsModelsSectionView: View {
-    let viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onUpdateBool: (String, Bool) -> Void
     let onOpenAgentTuning: () -> Void
@@ -1045,8 +1045,8 @@ private struct SettingsModelsSectionView: View {
 }
 
 private struct SettingsClaudeModelsSubgroup: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onUpdateBool: (String, Bool) -> Void
 
@@ -1131,8 +1131,8 @@ private struct SettingsClaudeModelsSubgroup: View {
 }
 
 private struct SettingsCodexGatewayModelsSubgroup: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onUpdateBool: (String, Bool) -> Void
     let onOpenAgentTuning: () -> Void
@@ -1243,7 +1243,7 @@ private struct SettingsCodexGatewayModelsSubgroup: View {
                 codexSuggestionsDraft = src.codexSuggestions ?? ""
             }
         }
-        .onChange(of: loadedSettings?.codexSuggestions) { _, newValue in
+        .onChange(of: loadedSettings?.codexSuggestions) { newValue in
             if !codexSuggestionsEdited {
                 codexSuggestionsDraft = newValue ?? ""
             }
@@ -1295,8 +1295,8 @@ private struct SettingsCodexGatewayModelsSubgroup: View {
 // MARK: - 隐私与脱敏
 
 private struct SettingsPrivacySectionView: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateBool: (String, Bool) -> Void
     let onOpenPrivacyModel: () -> Void
 
@@ -1398,8 +1398,8 @@ private struct SettingsPrivacySectionView: View {
 // MARK: - 可观测性（OTLP）
 
 private struct SettingsObservabilitySectionView: View {
-    @Environment(AppModel.self) private var app
-    let viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var otelEndpointDraft = ""
     @State private var otelEndpointEdited = false
@@ -1520,7 +1520,7 @@ private struct SettingsObservabilitySectionView: View {
         .onAppear {
             syncOtelDrafts(from: (loadedSettings ?? settings)?.otel)
         }
-        .onChange(of: loadedSettings?.otel) { _, newValue in
+        .onChange(of: loadedSettings?.otel) { newValue in
             syncOtelDrafts(from: newValue)
         }
     }
@@ -1731,8 +1731,8 @@ private struct SettingsDavsyncSectionView: View {
 // MARK: - 关于与服务端维护
 
 private struct SettingsAboutSectionView: View {
-    @Environment(AppModel.self) private var app
-    @Bindable var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
     let onUpdateString: (String, String) -> Void
     let onOpenServerWhatsNew: () -> Void
     let onRequestRestart: () -> Void
@@ -1852,8 +1852,8 @@ private struct SettingsAboutSectionView: View {
 }
 
 private struct SettingsServerUpdateRowView: View {
-    @Environment(AppModel.self) private var app
-    @Bindable var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     var body: some View {
         let status = viewModel.updateStatus
@@ -2543,7 +2543,7 @@ struct BackupExportSheet: View {
                 Section {
                     Toggle(String(localized: "包含提供方密钥"), isOn: $includeKeys)
                     Toggle(String(localized: "包含订阅登录状态"), isOn: $includeSignIns)
-                        .onChange(of: includeSignIns) { _, on in
+                        .onChange(of: includeSignIns) { on in
                             if !on { moveSignIns = false }
                         }
                     if includeSignIns {
@@ -2614,8 +2614,8 @@ struct BackupExportSheet: View {
 // MARK: - 推送告警通道面板（Telegram / Discord）
 
 struct SettingsAlertChannelsSheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var telegramToken = ""
@@ -2657,7 +2657,7 @@ struct SettingsAlertChannelsSheet: View {
                     )
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onChange(of: telegramToken) { _, newValue in
+                    .onChange(of: telegramToken) { newValue in
                         if !newValue.isEmpty { clearTelegramToken = false }
                     }
 
@@ -2700,7 +2700,7 @@ struct SettingsAlertChannelsSheet: View {
                     )
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onChange(of: discordWebhook) { _, newValue in
+                    .onChange(of: discordWebhook) { newValue in
                         if !newValue.isEmpty { clearDiscordWebhook = false }
                     }
 
@@ -2735,7 +2735,7 @@ struct SettingsAlertChannelsSheet: View {
                     )
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onChange(of: pushoverToken) { _, newValue in
+                    .onChange(of: pushoverToken) { newValue in
                         if !newValue.isEmpty { clearPushover = false }
                     }
 
@@ -2747,7 +2747,7 @@ struct SettingsAlertChannelsSheet: View {
                     )
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .onChange(of: pushoverUser) { _, newValue in
+                    .onChange(of: pushoverUser) { newValue in
                         if !newValue.isEmpty { clearPushover = false }
                     }
 
@@ -2833,8 +2833,8 @@ struct SettingsAlertChannelsSheet: View {
 // MARK: - Agent 与订阅高级调优面板
 
 struct SettingsAgentTuningSheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var waysOutText = ""

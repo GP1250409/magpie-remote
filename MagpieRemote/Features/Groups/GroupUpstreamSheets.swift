@@ -3,8 +3,8 @@ import SwiftUI
 // MARK: - 路由组节省总览卡片（对齐 upstream group_savings.go + 折叠/周期切换/分账证据）
 
 struct RoutingSavingsSummaryCard: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: GroupsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: GroupsViewModel
     @AppStorage("magpie_savings_folded") private var folded = false
     @State private var selectedProofGroupID: String?
     @State private var dismissed = false
@@ -197,8 +197,8 @@ struct RoutingSavingsSummaryCard: View {
 struct RoutingSavingsProofSheet: View {
     let groupID: String
     let period: String
-    var viewModel: GroupsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: GroupsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var proof: SavedProofDTO?
     @State private var isLoading = true
@@ -357,8 +357,8 @@ struct GroupMiniTokenChart: View {
 
 struct GroupSmartDraftSheet: View {
     let editing: GroupDTO?
-    var viewModel: GroupsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: GroupsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var prompt = ""
@@ -591,8 +591,8 @@ struct GroupSmartDraftSheet: View {
 
 struct GroupReplaySheet: View {
     let group: GroupDTO
-    var viewModel: GroupsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: GroupsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var result: GroupReplayResultDTO?
     @State private var isLoading = true
@@ -888,8 +888,8 @@ struct GroupPlanPreviewBlock: View {
 
 struct GroupHistorySheet: View {
     let group: GroupDTO
-    var viewModel: GroupsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: GroupsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var versions: [GroupVersionDTO] = []

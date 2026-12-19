@@ -3,8 +3,8 @@ import SwiftUI
 /// Library › Memory：记忆列表、建议确认、蒸馏与语义检索设置。
 struct MemorySection: View {
     var externalSearchText: String = ""
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = MemoryViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = MemoryViewModel()
 
     @State private var status = "active"
     @State private var scope = ""
@@ -681,7 +681,7 @@ struct MemorySection: View {
                 }
             }
         }
-        .onChange(of: status) { _, _ in rankNow() }
+        .onChange(of: status) { _ in rankNow() }
     }
 
     // MARK: - 列表

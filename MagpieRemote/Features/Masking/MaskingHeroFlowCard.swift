@@ -4,10 +4,10 @@ import SwiftUI
 /// 1:1 复刻官方大数字计数、7/30 天柱状图、Agent → Magpie 喜鹊防线 → 提供方动态贝塞尔流向图，
 /// 以及底部按 Agent 审查明细条，并自适应 iPhone 竖屏与 iPad 宽屏。
 struct MaskingHeroFlowCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    var viewModel: MaskingViewModel
+    @ObservedObject var viewModel: MaskingViewModel
     let isMaskingOn: Bool
     let hasCustomWords: Bool
     let onOpenSettings: () -> Void
@@ -204,7 +204,7 @@ struct MaskingHeroFlowCard: View {
                 .foregroundStyle(MagpieTheme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .contentTransition(.numericText())
+                .contentTransition(.magpieNumericText)
 
             Text(String(localized: "处已脱敏"))
                 .font(.system(size: 12.5))
@@ -295,7 +295,7 @@ struct MaskingHeroFlowCard: View {
                     }()
 
                     Button {
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(.magpieSnappy(duration: 0.2)) {
                             selectedDayIndex = (selectedDayIndex == idx) ? nil : idx
                         }
                         MagpieHaptics.light()

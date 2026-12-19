@@ -684,7 +684,7 @@ private struct RoutingStageAccountsColumn: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
+            withAnimation(.magpieSnappy(duration: 0.2)) { expanded.toggle() }
             MagpieHaptics.light()
         }
     }

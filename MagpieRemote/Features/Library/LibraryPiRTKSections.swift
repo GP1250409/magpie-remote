@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Library 的「Pi 扩展」Tab：每台 Pi 的扩展与包，开关 / 复制到其他 Pi / 安装与移除。
 struct LibraryPiSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -229,8 +229,8 @@ struct LibraryPiSection: View {
 // MARK: - billion-context（`/api/library/bili`）
 struct LibraryBiliSection: View {
     var onOpenSettings: (() -> Void)? = nil
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -425,8 +425,8 @@ struct LibraryBiliSection: View {
 
 // MARK: - RTK（`/api/library/rtk`）
 struct LibraryRTKSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -571,8 +571,8 @@ struct LibraryRTKSection: View {
 
 /// Library › 浏览器扩展（`/api/library/browser` & `/setup`）。
 struct LibraryBrowserSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     var body: some View {
         VStack(spacing: 14) {

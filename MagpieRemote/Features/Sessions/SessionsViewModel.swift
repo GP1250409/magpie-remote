@@ -1,19 +1,18 @@
 import Foundation
-import Observation
+import Combine
 
-@Observable
 @MainActor
-final class SessionsViewModel {
-    var sessions: [SessionDTO] = []
-    var stats: SessionsStatsResponseDTO?
-    var saidHits: [SessionSaidHitDTO] = []
-    var saidIndexed: Int?
-    var saidTotal: Int?
-    var saidCut = false
-    var isSearchingSaid = false
-    var isLoadingMoreTranscript = false
-    var isLoading = false
-    var errorMessage: String?
+final class SessionsViewModel: ObservableObject {
+    @Published var sessions: [SessionDTO] = []
+    @Published var stats: SessionsStatsResponseDTO?
+    @Published var saidHits: [SessionSaidHitDTO] = []
+    @Published var saidIndexed: Int?
+    @Published var saidTotal: Int?
+    @Published var saidCut = false
+    @Published var isSearchingSaid = false
+    @Published var isLoadingMoreTranscript = false
+    @Published var isLoading = false
+    @Published var errorMessage: String?
 
     func load(client: MagpieAPIClient) async {
         isLoading = true

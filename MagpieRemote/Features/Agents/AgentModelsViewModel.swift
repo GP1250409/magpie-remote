@@ -1,21 +1,20 @@
 import Foundation
-import Observation
+import Combine
 
 /// per-Agent 模型可见性（官方 `/api/agent-models/{agentID}`）。
-@Observable
 @MainActor
-final class AgentModelsViewModel {
-    var models: [AgentModelDTO] = []
-    var ordered: [String] = []
-    var isOrdered = false
-    var only = false
-    var ownHidden = false
-    var joins = false
-    var leftOut: [AgentLeftOutProviderDTO] = []
-    var ownModels: [String] = []
-    var isLoading = false
-    var isSaving = false
-    var errorMessage: String?
+final class AgentModelsViewModel: ObservableObject {
+    @Published var models: [AgentModelDTO] = []
+    @Published var ordered: [String] = []
+    @Published var isOrdered = false
+    @Published var only = false
+    @Published var ownHidden = false
+    @Published var joins = false
+    @Published var leftOut: [AgentLeftOutProviderDTO] = []
+    @Published var ownModels: [String] = []
+    @Published var isLoading = false
+    @Published var isSaving = false
+    @Published var errorMessage: String?
 
     func load(client: MagpieAPIClient, agentID: String) async {
         isLoading = true

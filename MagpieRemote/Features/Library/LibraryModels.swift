@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 // MARK: - Library 数据
 /// `GET /api/library`（library.View 的核心与 0.1.5079+ 扩展字段）。
@@ -407,21 +407,20 @@ struct LibraryMarketCustomDTO: Codable, Sendable, Hashable {
 }
 
 // MARK: - ViewModel
-@Observable
 @MainActor
-final class LibraryViewModel {
-    var library: LibraryDTO?
-    var isLoading = false
-    var isWorking = false
-    var errorMessage: String?
-    var lastAction: String?
+final class LibraryViewModel: ObservableObject {
+    @Published var library: LibraryDTO?
+    @Published var isLoading = false
+    @Published var isWorking = false
+    @Published var errorMessage: String?
+    @Published var lastAction: String?
     /// 每次读取成功后自增，供界面同步编辑草稿。
-    var revision = 0
+    @Published var revision = 0
 
     // MARK: - 共享指令草稿（跨分区切换保留未保存内容）
-    var instructionsDraft = ""
-    var instructionAgentsDraft: Set<String> = []
-    var instructionsPrimedRevision = -1
+    @Published var instructionsDraft = ""
+    @Published var instructionAgentsDraft: Set<String> = []
+    @Published var instructionsPrimedRevision = -1
     private var instructionsBaseShared = ""
 
     func primeInstructionsIfNeeded() {
@@ -517,9 +516,9 @@ final class LibraryViewModel {
     }
 
     // MARK: - 市场
-    var marketItems: [LibraryMarketItemDTO] = []
-    var marketLoading = false
-    var marketError: String?
+    @Published var marketItems: [LibraryMarketItemDTO] = []
+    @Published var marketLoading = false
+    @Published var marketError: String?
 
     func loadMarket(client: MagpieAPIClient, kind: String, query: String) async {
         marketLoading = true

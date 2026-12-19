@@ -1,21 +1,20 @@
 import Foundation
-import Observation
+import Combine
 
 /// Sessions › 管理：录制开关、读取来源、按 Agent 删除、回收站恢复。
-@Observable
 @MainActor
-final class SessionsManageViewModel {
-    var data: SessionsManageDTO?
-    var selectedAgent: String?
-    var relocationPreview: ClaudeRelocationResultDTO?
-    var relocationCompleted: ClaudeRelocationResultDTO?
-    var searchHits: [SessionManageSearchHitDTO] = []
-    var searchUnread = false
-    var isSearching = false
-    var codexMigrateResult: CodexProviderMigrateResultDTO?
-    var isLoading = false
-    var isSaving = false
-    var errorMessage: String?
+final class SessionsManageViewModel: ObservableObject {
+    @Published var data: SessionsManageDTO?
+    @Published var selectedAgent: String?
+    @Published var relocationPreview: ClaudeRelocationResultDTO?
+    @Published var relocationCompleted: ClaudeRelocationResultDTO?
+    @Published var searchHits: [SessionManageSearchHitDTO] = []
+    @Published var searchUnread = false
+    @Published var isSearching = false
+    @Published var codexMigrateResult: CodexProviderMigrateResultDTO?
+    @Published var isLoading = false
+    @Published var isSaving = false
+    @Published var errorMessage: String?
 
     var agents: [SessionManageAgentDTO] { data?.agents ?? [] }
     var sessions: [SessionManageItemDTO] { data?.sessions ?? [] }

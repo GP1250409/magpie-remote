@@ -1,13 +1,12 @@
 import SwiftUI
 import UIKit
-import SwiftData
 
 /// Agents 页：1:1 对齐官方 Web / 客户端设计。
 /// 支持 Profiles 预设切换与创建、Wired 接入控制、一键修复配置漂移（Reapply）。
 struct AgentsView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Namespace private var zoomNamespace
-    @State private var viewModel = AgentsViewModel()
+    @StateObject private var viewModel = AgentsViewModel()
     @State private var isRescanning = false
     @State private var showSaveProfileSheet = false
     @State private var newProfileName = ""
@@ -96,7 +95,6 @@ struct AgentsView: View {
                                             } : nil
                                         )
                                     }
-                                    .matchedTransitionSource(id: agent.id, in: zoomNamespace)
                                     .buttonStyle(.plain)
                                     .transition(.magpieContent)
                                 }
@@ -126,7 +124,6 @@ struct AgentsView: View {
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationDestination(for: AgentRoute.self) { route in
                 AgentDetailView(agentID: route.id)
-                    .navigationTransition(.zoom(sourceID: route.id, in: zoomNamespace))
             }
             .navigationDestination(for: AgentModelsRoute.self) { route in
                 AgentModelsView(agentID: route.agentID)
@@ -166,7 +163,7 @@ struct AgentsView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         showingServers = true
                     } label: {
@@ -576,7 +573,7 @@ struct AgentsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .scrollClipDisabled()
+            .magpieScrollClipDisabled()
         }
     }
 

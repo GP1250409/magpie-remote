@@ -7,8 +7,8 @@ struct PluginSignInSheet: View {
     let plugin: PluginSubDTO
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(ProvidersViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: ProvidersViewModel
 
     @State private var phase: Phase = .idle
     @State private var methodIndex: Int?

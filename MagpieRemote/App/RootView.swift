@@ -1,13 +1,11 @@
 import SwiftUI
-import SwiftData
 
 /// 根视图：未连接时管理连接，已连接时进入主界面。
 struct RootView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.modelContext) private var context
+    @EnvironmentObject private var app: AppModel
     @State private var devConnectAttempted = false
     @State private var devPreview: String? = ProcessInfo.processInfo.environment["MAGPIE_DEV_PREVIEW"]
-    @State private var whatsNew = WhatsNewStore.shared
+    @StateObject private var whatsNew = WhatsNewStore.shared
 
     private static var isRunningUnitTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
@@ -53,7 +51,7 @@ struct RootView: View {
             set: { if !$0 { devPreview = nil } }
         )) {
             DevPreviewHost(kind: devPreview ?? "")
-                .environment(app)
+                .environmentObject(app)
         }
         #endif
     }
@@ -66,8 +64,7 @@ struct RootView: View {
         devConnectAttempted = true
         let env = ProcessInfo.processInfo.environment
 
-        let descriptor = FetchDescriptor<Connection>()
-        let connections = (try? context.fetch(descriptor)) ?? []
+        let connections = ConnectionStore.shared.sortedConnections
 
         if let urlString = env["MAGPIE_DEV_URL"], !urlString.isEmpty,
            let key = env["MAGPIE_DEV_KEY"], !key.isEmpty {
@@ -81,8 +78,7 @@ struct RootView: View {
                 connection = existing
             } else {
                 connection = Connection(name: "Dev", urlString: urlString, sortOrder: 0)
-                context.insert(connection)
-                try? context.save()
+                ConnectionStore.shared.insert(connection)
             }
             KeychainStore.save(key, for: connection.id.uuidString)
             await app.activate(
@@ -111,10 +107,10 @@ struct RootView: View {
 /// 仅调试：`MAGPIE_DEV_PREVIEW=agent-models` / `provider-edit` 直接打开页面用于截图核对。
 private struct DevPreviewHost: View {
     let kind: String
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var providersVM = ProvidersViewModel()
-    @State private var libraryVM = LibraryViewModel()
+    @StateObject private var providersVM = ProvidersViewModel()
+    @StateObject private var libraryVM = LibraryViewModel()
     @State private var loaded = false
 
     private var agentID: String {
@@ -137,7 +133,7 @@ private struct DevPreviewHost: View {
                 if loaded, let id = providersVM.providers.first?.id {
                     NavigationStack {
                         ProviderDetailView(providerID: id)
-                            .environment(providersVM)
+                            .environmentObject(providersVM)
                             .toolbar {
                                 ToolbarItem(placement: .cancellationAction) {
                                     Button(String(localized: "关闭")) { dismiss() }
@@ -156,7 +152,7 @@ private struct DevPreviewHost: View {
             case "plugin-signin":
                 if loaded, let plugin = providersVM.plugins.first {
                     PluginSignInSheet(plugin: plugin)
-                        .environment(providersVM)
+                        .environmentObject(providersVM)
                 } else {
                     ProgressView(String(localized: "读取插件订阅…"))
                         .task {
@@ -169,7 +165,7 @@ private struct DevPreviewHost: View {
             case "market":
                 if loaded {
                     LibraryMarketSheet(initialKind: "skills")
-                        .environment(libraryVM)
+                        .environmentObject(libraryVM)
                 } else {
                     ProgressView(String(localized: "读取 Library…"))
                         .task {

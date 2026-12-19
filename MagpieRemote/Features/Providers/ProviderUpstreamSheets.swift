@@ -3,8 +3,8 @@ import SwiftUI
 // MARK: - 1. 自定义 Provider 分组管理（POST /api/providers/groups）
 
 struct ProviderGroupsManagerSheet: View {
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var groups: [ProviderGroupDTO] = []
@@ -212,8 +212,8 @@ struct ProviderGroupsManagerSheet: View {
 
 struct ProviderBudgetsSheet: View {
     let provider: ProviderDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var dayAmount = ""
@@ -374,8 +374,8 @@ struct ProviderBudgetsSheet: View {
 struct ProviderModelAdvancedPrefsSheet: View {
     let providerID: String
     let model: ProviderModelDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var mediaKind = ""
@@ -520,8 +520,8 @@ struct ProviderModelAdvancedPrefsSheet: View {
 
 struct ProviderExtraAuthSheet: View {
     let provider: ProviderDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var opencodeURL: String?
@@ -732,8 +732,8 @@ struct ProviderExtraAuthSheet: View {
 // MARK: - 5. 从其他应用导入提供商（CC Switch / Alma / OpenCode：GET/POST /api/importapps）
 
 struct ProviderImportAppsSheet: View {
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var sources: [ImportAppSourceDTO] = []
@@ -868,8 +868,8 @@ struct ProviderImportAppsSheet: View {
 struct KeyOwnBalanceSheet: View {
     let providerID: String
     let keyItem: ProviderDTO.KeyItemDTO
-    @Bindable var viewModel: ProvidersViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: ProvidersViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var amountText = ""

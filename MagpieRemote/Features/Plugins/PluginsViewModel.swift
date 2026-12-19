@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import SwiftUI
 
 // MARK: - 插件分类与排序（对齐官方 plugins.js / plugins.css）
@@ -120,29 +120,28 @@ enum PluginFormat {
     }
 }
 
-@Observable
 @MainActor
-final class PluginsViewModel {
-    var plugins: [PluginEntryDTO] = []
-    var leftovers: [PluginLeftoverDTO] = []
-    var listings: [PluginListingDTO] = []
-    var searchHits: [PluginSearchHitDTO] = []
-    var updates: PluginUpdatesDTO?
-    var changesByPackage: [String: [PluginChangeDTO]] = [:]
-    var builtins: [BuiltinPluginDTO] = []
-    var pluginPages: [PluginPageDTO] = []
-    var pluginPanels: [PluginPanelDTO] = []
-    var pluginCounts: [String: PluginStatCountDTO] = [:]
-    var likedPlugins: Set<String> = []
-    var hasBun = false
-    var bunVersion: String?
-    var isMirrorOn = false
-    var registry: PluginRegistryDTO?
-    var isLoading = false
-    var isOperating = false
-    var installingSpec: String?
-    var errorMessage: String?
-    var lastAction: String?
+final class PluginsViewModel: ObservableObject {
+    @Published var plugins: [PluginEntryDTO] = []
+    @Published var leftovers: [PluginLeftoverDTO] = []
+    @Published var listings: [PluginListingDTO] = []
+    @Published var searchHits: [PluginSearchHitDTO] = []
+    @Published var updates: PluginUpdatesDTO?
+    @Published var changesByPackage: [String: [PluginChangeDTO]] = [:]
+    @Published var builtins: [BuiltinPluginDTO] = []
+    @Published var pluginPages: [PluginPageDTO] = []
+    @Published var pluginPanels: [PluginPanelDTO] = []
+    @Published var pluginCounts: [String: PluginStatCountDTO] = [:]
+    @Published var likedPlugins: Set<String> = []
+    @Published var hasBun = false
+    @Published var bunVersion: String?
+    @Published var isMirrorOn = false
+    @Published var registry: PluginRegistryDTO?
+    @Published var isLoading = false
+    @Published var isOperating = false
+    @Published var installingSpec: String?
+    @Published var errorMessage: String?
+    @Published var lastAction: String?
 
     // MARK: - 已安装
     func load(client: MagpieAPIClient) async {

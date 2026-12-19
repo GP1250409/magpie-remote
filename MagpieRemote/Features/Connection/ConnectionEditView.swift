@@ -1,17 +1,15 @@
 import SwiftUI
-import SwiftData
 import UniformTypeIdentifiers
 
 /// 添加/编辑连接的表单（iOS 26/27 原生 Liquid Glass 风格）。
 struct ConnectionEditView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @Environment(AppModel.self) private var app
-    @State private var viewModel: ConnectionEditViewModel
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel: ConnectionEditViewModel
     @State private var importing: ConnectionEditViewModel.CertificateKind?
 
     init(editing: Connection? = nil) {
-        _viewModel = State(initialValue: ConnectionEditViewModel(editing: editing))
+        _viewModel = StateObject(wrappedValue: ConnectionEditViewModel(editing: editing))
     }
 
     var body: some View {
@@ -63,7 +61,7 @@ struct ConnectionEditView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         Task {
-                            if await viewModel.save(context: context, app: app) {
+                            if await viewModel.save(app: app) {
                                 dismiss()
                             }
                         }
@@ -106,7 +104,7 @@ struct ConnectionEditView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
-                        .onChange(of: viewModel.urlString) { _, newValue in
+                        .onChange(of: viewModel.urlString) { newValue in
                             if newValue.contains("?k=") || newValue.contains("&k=") {
                                 let (clean, key) = ConnectionEditViewModel.extractCleanURLAndKey(from: newValue)
                                 if let key {

@@ -1,14 +1,14 @@
 import SwiftUI
-import SwiftData
 
 /// 连接管理首页：服务器列表、添加、切换、删除。
 /// 采用官方 magpie 折纸喜鹊品牌视觉与卡片层级。
 struct ConnectionListView: View {
-    @Query(sort: \Connection.sortOrder) private var connections: [Connection]
-    @Environment(AppModel.self) private var app
-    @Environment(\.modelContext) private var context
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var connectionStore: ConnectionStore
     @State private var showAdd = false
     @State private var editing: Connection?
+
+    private var connections: [Connection] { connectionStore.sortedConnections }
 
     var body: some View {
         NavigationStack {
@@ -258,7 +258,6 @@ struct ConnectionListView: View {
     private func delete(_ connection: Connection) {
         if app.activeID == connection.id { app.disconnect() }
         KeychainStore.delete(for: connection.id.uuidString)
-        context.delete(connection)
-        try? context.save()
+        connectionStore.delete(connection)
     }
 }

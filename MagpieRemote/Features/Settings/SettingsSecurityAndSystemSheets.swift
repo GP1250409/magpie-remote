@@ -24,8 +24,8 @@ struct ServerReleaseNoteDTO: Codable, Sendable, Identifiable, Hashable {
 // MARK: - 安全、证书与远程组网面板（HTTPS / mTLS / Passkeys / Remote）
 
 struct SettingsSecuritySheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var httpsState: HTTPSStateDTO?
@@ -332,8 +332,8 @@ struct SettingsSecuritySheet: View {
 // MARK: - 本地隐私脱敏模型面板（`GET/POST /api/privacy-model`）
 
 struct SettingsPrivacyModelSheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var state: PrivacyModelStateDTO?
@@ -519,8 +519,8 @@ struct SettingsPrivacyModelSheet: View {
 // MARK: - 配置备份导入面板（`POST /api/backup/import`）
 
 struct SettingsBackupImportSheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var base64Data = ""
@@ -657,8 +657,8 @@ struct SettingsBackupImportSheet: View {
 // MARK: - 服务端实时更新日志与开源许可面板（`/api/whatsnew` & `/api/notices`）
 
 struct SettingsServerWhatsNewSheet: View {
-    @Bindable var viewModel: SettingsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: SettingsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var tab = 0

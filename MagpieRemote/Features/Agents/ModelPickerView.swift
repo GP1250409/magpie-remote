@@ -5,9 +5,9 @@ struct ModelPickerView: View {
     let agentID: String
     let fieldKey: String
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel = AgentsViewModel()
+    @StateObject private var viewModel = AgentsViewModel()
     @State private var searchText = ""
 
     private var agent: AgentDTO? { app.state?.agents.first { $0.id == agentID } }

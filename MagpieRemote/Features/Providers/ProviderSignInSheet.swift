@@ -5,8 +5,8 @@ import UIKit
 /// 触发 magpie 的浏览器登录，等待服务器回调完成，或直接粘贴 Claude setup-token。
 struct ProviderSignInSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(ProvidersViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: ProvidersViewModel
 
     @State private var agent = "claude"
     @State private var site = ""

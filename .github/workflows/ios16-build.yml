@@ -1,0 +1,85 @@
+name: iOS16 Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ios16
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios16-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -switch "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build archive
+        run: |
+          set -o pipefail
+          mkdir -p build/archive
+          set +e
+          xcodebuild archive \
+            -project MagpieRemote.xcodeproj \
+            -scheme MagpieRemote \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/archive/MagpieRemote.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="0.4.0-ios16" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            2>&1 | tee build.log
+          STATUS=${PIPESTATUS[0]}
+          echo "BUILD_STATUS=$STATUS"
+          if [ "$STATUS" -ne 0 ]; then
+            echo "=== ERRORS ==="
+            grep -E "error:" build.log | sed 's|.*/MagpieRemote/|MagpieRemote/|' | sort -u | head -120
+            echo "=== ERROR COUNT ==="
+            grep -cE "error:" build.log || true
+            exit 1
+          fi
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          mkdir -p build/ipa/Payload
+          cp -r "build/archive/MagpieRemote.xcarchive/Products/Applications/MagpieRemote.app" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../../MagpieRemote-ios16.ipa Payload
+          cd ../..
+          ls -lh MagpieRemote-ios16.ipa
+          shasum -a 256 MagpieRemote-ios16.ipa | tee MagpieRemote-ios16.ipa.sha256
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MagpieRemote-ios16-ipa
+          path: |
+            MagpieRemote-ios16.ipa
+            MagpieRemote-ios16.ipa.sha256
+          retention-days: 14

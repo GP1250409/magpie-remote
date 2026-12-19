@@ -13,7 +13,7 @@ struct AboutView: View {
 // MARK: - 关于页主体
 
 struct AboutPageContent: View {
-    @Environment(AppModel.self) private var app: AppModel?
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
@@ -22,6 +22,7 @@ struct AboutPageContent: View {
     @State private var copiedDiagnostics = false
     @State private var copiedVersion = false
     @State private var logoPulseCount = 0
+    @State private var logoScale: CGFloat = 1.0
 
     static let repository = "https://github.com/zxfccmm4/magpie-remote"
     static let issues = "https://github.com/zxfccmm4/magpie-remote/issues"
@@ -36,18 +37,18 @@ struct AboutPageContent: View {
     }
 
     private var serverVersion: String? {
-        guard let v = app?.state?.settings?.version, !v.isEmpty else { return nil }
+        guard let v = app.state?.settings?.version, !v.isEmpty else { return nil }
         return v.hasPrefix("v") ? v : "v\(v)"
     }
 
     private var serverName: String? {
-        if let name = app?.activeName, !name.isEmpty { return name }
-        if let name = app?.state?.settings?.name, !name.isEmpty { return name }
+        if let name = app.activeName, !name.isEmpty { return name }
+        if let name = app.state?.settings?.name, !name.isEmpty { return name }
         return nil
     }
 
     private var isServerConnected: Bool {
-        app?.isConnected == true || serverVersion != nil
+        app.isConnected == true || serverVersion != nil
     }
 
     private var osLabel: String {
@@ -267,6 +268,10 @@ struct AboutPageContent: View {
                     MagpieHaptics.light()
                     guard !reduceMotion else { return }
                     logoPulseCount += 1
+                    withAnimation(.spring(response: 0.16, dampingFraction: 0.55)) { logoScale = 1.08 }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.5)) { logoScale = 1.0 }
+                    }
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -279,12 +284,7 @@ struct AboutPageContent: View {
                     }
                     .frame(width: 82, height: 82)
                     .shadow(color: MagpieTheme.accent.opacity(0.12), radius: 14, y: 6)
-                    .keyframeAnimator(initialValue: 1.0, trigger: logoPulseCount) { content, scale in
-                        content.scaleEffect(scale)
-                    } keyframes: { _ in
-                        SpringKeyframe(1.08, duration: 0.16, spring: .snappy)
-                        SpringKeyframe(1.0, duration: 0.28, spring: .bouncy)
-                    }
+                    .scaleEffect(logoScale)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Magpie Remote")
@@ -304,9 +304,9 @@ struct AboutPageContent: View {
                     Button {
                         UIPasteboard.general.string = "v\(appVersion) (\(buildNumber))"
                         MagpieHaptics.success()
-                        withAnimation(.snappy(duration: 0.2)) { copiedVersion = true }
+                        withAnimation(.magpieSnappy(duration: 0.2)) { copiedVersion = true }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                            withAnimation(.snappy(duration: 0.2)) { copiedVersion = false }
+                            withAnimation(.magpieSnappy(duration: 0.2)) { copiedVersion = false }
                         }
                     } label: {
                         HStack(spacing: 4) {
@@ -365,9 +365,9 @@ struct AboutPageContent: View {
                 ) {
                     UIPasteboard.general.string = diagnosticSummaryText
                     MagpieHaptics.success()
-                    withAnimation(.snappy(duration: 0.2)) { copiedDiagnostics = true }
+                    withAnimation(.magpieSnappy(duration: 0.2)) { copiedDiagnostics = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                        withAnimation(.snappy(duration: 0.2)) { copiedDiagnostics = false }
+                        withAnimation(.magpieSnappy(duration: 0.2)) { copiedDiagnostics = false }
                     }
                 }
 

@@ -5,8 +5,8 @@ import SwiftUI
 /// 自定义端点、保存前检测 API 与真实连通性结果。
 struct AddProviderView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(ProvidersViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: ProvidersViewModel
 
     @State private var searchText = ""
     @State private var selectedPreset: PresetDTO?
@@ -176,11 +176,11 @@ struct AddProviderView: View {
         }
         .sheet(isPresented: $showingSignIn) {
             ProviderSignInSheet()
-                .environment(viewModel)
+                .environmentObject(viewModel)
         }
         .sheet(item: $pluginSignIn) { plugin in
             PluginSignInSheet(plugin: plugin)
-                .environment(viewModel)
+                .environmentObject(viewModel)
         }
     }
 

@@ -5,10 +5,10 @@ import UIKit
 struct GroupDetailView: View {
     let groupRef: String
     var viewModel: GroupsViewModel? = nil
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var envViewModel: GroupsViewModel?
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var envViewModel: GroupsViewModel?
     @Environment(\.dismiss) private var dismiss
-    @State private var fallbackViewModel = GroupsViewModel()
+    @StateObject private var fallbackViewModel = GroupsViewModel()
 
     private var activeVM: GroupsViewModel {
         viewModel ?? envViewModel ?? fallbackViewModel
@@ -146,7 +146,7 @@ struct GroupDetailView: View {
                 trackedGroupID = activeVM.group(ref: groupRef)?.id
             }
         }
-        .onChange(of: group?.id) { _, newID in
+        .onChange(of: group?.id) { newID in
             if let newID {
                 trackedGroupID = newID
             }
@@ -156,7 +156,7 @@ struct GroupDetailView: View {
                 GroupEditView(editing: group) { savedID in
                     trackedGroupID = savedID
                 }
-                .environment(activeVM)
+                .environmentObject(activeVM)
             }
         }
         .sheet(isPresented: $showingReorder) {
@@ -187,7 +187,7 @@ struct GroupDetailView: View {
         .sheet(isPresented: $showingShare) {
             if let group {
                 GroupShareSheetInline(group: group)
-                    .environment(activeVM)
+                    .environmentObject(activeVM)
             }
         }
         .sheet(isPresented: $showingSmartEdit) {
@@ -724,8 +724,8 @@ struct GroupDetailView: View {
 private struct GroupShareSheetInline: View {
     let group: GroupDTO
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: GroupsViewModel
     @State private var text: String?
     @State private var errorMessage: String?
 

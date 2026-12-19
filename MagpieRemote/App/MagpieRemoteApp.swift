@@ -1,15 +1,14 @@
 import SwiftUI
-import SwiftData
 
 @main
 struct MagpieRemoteApp: App {
-    @State private var appModel = AppModel()
+    @StateObject private var appModel = AppModel()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(appModel)
+                .environmentObject(appModel)
+                .environmentObject(ConnectionStore.shared)
         }
-        .modelContainer(for: Connection.self)
     }
 }

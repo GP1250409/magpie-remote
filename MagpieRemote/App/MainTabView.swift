@@ -1,4 +1,4 @@
-import SwiftData
+import Combine
 import SwiftUI
 
 // MARK: - 官方全量页面定义
@@ -137,8 +137,7 @@ enum AppPage: String, Hashable, CaseIterable, Identifiable {
 
 // MARK: - 底部 TabBar 自定义存储中心
 @MainActor
-@Observable
-final class TabStore {
+final class TabStore: ObservableObject {
     static let shared = TabStore()
 
     static let minPinned = 2
@@ -148,7 +147,7 @@ final class TabStore {
     private let defaults: UserDefaults
     private let storageKey: String
 
-    var pinnedTabs: [AppPage] {
+    @Published var pinnedTabs: [AppPage] {
         didSet {
             save()
         }
@@ -213,13 +212,10 @@ final class TabStore {
 /// - iPhone（compact）：真原生 `UITabBarController`（自定义 2–4 个常用 Tab + 「更多」液态形变菜单，支持按住拖向更多直接滑选）。
 /// - iPad / 大屏（regular）：`.sidebarAdaptable` 展开为结构化分组侧边栏。
 struct MainTabView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @EnvironmentObject private var app: AppModel
 
-    @State private var tabStore = TabStore.shared
-    @State private var compactSelection: AppPage = MainTabView.initialPage
-    @State private var regularSelection: AppPage = MainTabView.initialPage
+    @StateObject private var tabStore = TabStore.shared
+    @State private var selection: AppPage = MainTabView.initialPage
     @State private var showingCustomizationSheet = false
 
     /// DEBUG 联调：`MAGPIE_DEV_TAB=providers` 等直接打开某页用于截图核对。
@@ -234,136 +230,109 @@ struct MainTabView: View {
         return .agents
     }
 
-    private static var openMoreOnLaunch: Bool {
-        #if DEBUG || targetEnvironment(simulator)
-        ProcessInfo.processInfo.environment["MAGPIE_DEV_TAB"] == "more"
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
-        Group {
-            if horizontalSizeClass == .compact {
-                compactTabs
-            } else {
-                regularTabs
+        TabView(selection: $selection) {
+            ForEach(tabStore.pinnedTabs) { page in
+                page.destination
+                    .tabItem {
+                        Label(page.shortTitle, systemImage: page.icon)
+                    }
+                    .tag(page)
             }
+            LegacyMoreTabView(
+                pages: tabStore.unpinnedTabs,
+                onOpenCustomization: { showingCustomizationSheet = true }
+            )
+            .tabItem {
+                Label(String(localized: "更多"), systemImage: "ellipsis.circle")
+            }
+            .tag(AppPage.more)
         }
+        .tint(MagpieTheme.accent)
         .sheet(isPresented: $showingCustomizationSheet) {
             TabBarCustomizationSheet()
         }
-    }
-
-    // MARK: - iPhone（真原生 UITabBarController + 液态形变「更多」）
-    private var compactTabs: some View {
-        MagpieCompactShellRepresentable(
-            selection: $compactSelection,
-            pinnedTabs: tabStore.pinnedTabs,
-            unpinnedTabs: tabStore.unpinnedTabs,
-            app: app,
-            modelContainer: modelContext.container,
-            openMoreOnAppear: Self.openMoreOnLaunch,
-            onOpenCustomization: {
-                showingCustomizationSheet = true
-            }
-        )
-        .ignoresSafeArea()
-    }
-
-    // MARK: - iPad / 大屏
-    private var regularTabs: some View {
-        TabView(selection: $regularSelection) {
-            TabSection(String(localized: "工作台")) {
-                Tab(value: AppPage.agents) {
-                    AgentsView()
-                } label: {
-                    Label(String(localized: "Agents"), systemImage: "terminal")
-                }
-
-                Tab(value: AppPage.sessions) {
-                    SessionsView()
-                } label: {
-                    Label(String(localized: "会话"), systemImage: "bubble.left.and.bubble.right")
-                }
-
-                Tab(value: AppPage.library) {
-                    LibraryView()
-                } label: {
-                    Label(String(localized: "知识库"), systemImage: "books.vertical")
-                }
-            }
-
-            TabSection(String(localized: "模型与路由")) {
-                Tab(value: AppPage.providers) {
-                    ProvidersView()
-                } label: {
-                    Label(String(localized: "模型"), systemImage: "key.radiowaves.forward")
-                }
-
-                Tab(value: AppPage.routing) {
-                    RoutingView()
-                } label: {
-                    Label(String(localized: "路由"), systemImage: "arrow.triangle.branch")
-                }
-
-                Tab(value: AppPage.groups) {
-                    GroupsView()
-                } label: {
-                    Label(String(localized: "路由组"), systemImage: "square.3.layers.3d")
-                }
-
-                Tab(value: AppPage.gateway) {
-                    GatewayView()
-                } label: {
-                    Label(String(localized: "网关"), systemImage: "server.rack")
-                }
-            }
-
-            TabSection(String(localized: "洞察与安全")) {
-                Tab(value: AppPage.usage) {
-                    UsageView()
-                } label: {
-                    Label(String(localized: "用量"), systemImage: "chart.bar.xaxis")
-                }
-
-                Tab(value: AppPage.masking) {
-                    MaskingView()
-                } label: {
-                    Label(String(localized: "脱敏"), systemImage: "shield.lefthalf.filled")
-                }
-            }
-
-            TabSection(String(localized: "扩展")) {
-                Tab(value: AppPage.plugins) {
-                    PluginsView()
-                } label: {
-                    Label(String(localized: "插件"), systemImage: "puzzlepiece.extension")
-                }
-            }
-
-            Tab(value: AppPage.settings) {
-                SettingsView()
-            } label: {
-                Label(String(localized: "设置"), systemImage: "gearshape")
-            }
-
-            Tab(value: AppPage.about) {
-                AboutView()
-            } label: {
-                Label(String(localized: "关于"), systemImage: "info.circle")
+        .onAppear {
+            if selection != .more && !tabStore.pinnedTabs.contains(selection) {
+                selection = tabStore.pinnedTabs.first ?? .agents
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
-        .tint(MagpieTheme.accent)
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .onChange(of: tabStore.pinnedTabs) { newValue in
+            if selection != .more && !newValue.contains(selection) {
+                selection = newValue.first ?? .agents
+            }
+        }
+    }
+}
+
+// MARK: - iOS 16 兼容：更多页（未固定到 TabBar 的页面）
+private struct LegacyMoreTabView: View {
+    let pages: [AppPage]
+    let onOpenCustomization: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if pages.isEmpty {
+                    Section {
+                        Text(String(localized: "所有页面都已固定在底部栏。"))
+                            .font(.subheadline)
+                            .foregroundStyle(MagpieTheme.textMuted)
+                    }
+                } else {
+                    Section {
+                        ForEach(pages) { page in
+                            NavigationLink(value: page) {
+                                HStack(spacing: 12) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                            .fill(page.primaryColor.opacity(0.16))
+                                            .frame(width: 36, height: 36)
+                                        Image(systemName: page.icon)
+                                            .font(.system(size: 15, weight: .semibold))
+                                            .foregroundStyle(page.primaryColor)
+                                    }
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(page.title)
+                                            .font(.body.weight(.medium))
+                                            .foregroundStyle(MagpieTheme.textPrimary)
+                                        Text(page.subtitle)
+                                            .font(.caption2)
+                                            .foregroundStyle(MagpieTheme.textMuted)
+                                    }
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(String(localized: "全部功能"))
+                    }
+                }
+
+                Section {
+                    Button {
+                        MagpieHaptics.light()
+                        onOpenCustomization()
+                    } label: {
+                        Label(String(localized: "自定义底栏"), systemImage: "slider.horizontal.3")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(MagpieTheme.accent)
+                    }
+                }
+            }
+            .navigationTitle(String(localized: "更多"))
+            .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(for: AppPage.self) { page in
+                page.destination
+                    .environment(\.magpieEmbeddedNavigation, true)
+            }
+        }
     }
 }
 
 // MARK: - 底部栏自定义配置 Sheet
 struct TabBarCustomizationSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var store = TabStore.shared
+    @StateObject private var store = TabStore.shared
 
     var body: some View {
         NavigationStack {

@@ -7,10 +7,10 @@ struct PlaceholderView: View {
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
+            MagpieEmptyState(
                 String(localized: "即将推出"),
                 systemImage: systemImage,
-                description: Text(String(localized: "\(title)页面正在开发中。"))
+                description: String(localized: "\(title)页面正在开发中。")
             )
             .navigationTitle(title)
         }

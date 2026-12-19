@@ -12,8 +12,8 @@ struct AgentDetailView: View {
 
 private struct AgentDetailContent: View {
     let agentID: String
-    @Environment(AppModel.self) private var app
-    @State private var actionVM = AgentsViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var actionVM = AgentsViewModel()
     @State private var actionMessage: String?
     @State private var showingDisconnectPreview = false
     @State private var showingAddClaudeFolder = false
@@ -490,7 +490,7 @@ private struct AgentDetailContent: View {
 private struct AgentDetailFieldsSection: View {
     let agentID: String
     let agent: AgentDTO
-    var actionVM: AgentsViewModel
+    @ObservedObject var actionVM: AgentsViewModel
     let onMessage: (String?) -> Void
 
     var body: some View {
@@ -576,7 +576,7 @@ private struct AgentDetailFieldsSection: View {
 
 private struct AgentDetailSheetsModifier: ViewModifier {
     let agent: AgentDTO?
-    var actionVM: AgentsViewModel
+    @ObservedObject var actionVM: AgentsViewModel
     @Binding var showingDisconnectPreview: Bool
     @Binding var showingAddClaudeFolder: Bool
     let onDisconnect: (String) -> Void

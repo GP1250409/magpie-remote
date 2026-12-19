@@ -4,9 +4,9 @@ import UIKit
 // MARK: - 1. 辅助模型、语音（STT/TTS）与网关行为设置 Sheet
 
 struct SettingsHelperModelsSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Bindable var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var contextCapDraft = ""
     @State private var compactAtDraft = ""
@@ -311,9 +311,9 @@ struct SettingsHelperModelsSheet: View {
 // MARK: - 2. 自动备份管理 Sheet（GET/POST /api/autobackup，含 iCloud Drive 一键设置）
 
 struct SettingsAutoBackupSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Bindable var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var state: AutoBackupViewDTO?
     @State private var isLoading = true
@@ -496,9 +496,9 @@ struct SettingsAutoBackupSheet: View {
 // MARK: - 3. 多后端云端同步 Sheet（WebDAV / S3 / Git / Azure Blob：GET/POST /api/davsync）
 
 struct SettingsCloudSyncSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Bindable var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var status: DavSyncStatusDTO?
     @State private var plan: DavSyncPlanDTO?
@@ -807,9 +807,9 @@ struct SettingsCloudSyncSheet: View {
 // MARK: - 4. 网络搜索、网页阅读器与每日签到设置 Sheet
 
 struct SettingsSearchAndCheckinSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Bindable var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var checkinAtDraft = ""
     @State private var notice: String?
@@ -1030,9 +1030,9 @@ struct SettingsSearchAndCheckinSheet: View {
 // MARK: - 5. Bark/钉钉/Server酱、Codex/Claude 进阶与网络访问控制 Sheet
 
 struct SettingsAdvancedGatewayAndAlertsSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Bindable var viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
     @State private var barkServer = ""
     @State private var barkKey = ""

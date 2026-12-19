@@ -4,9 +4,9 @@ import UIKit
 /// 历史会话页：1:1 对齐官方 Web / 客户端设计。
 /// 支持 Agent 品牌标识、Token 开销、花费、检索以及完整 Transcript 对话流查看。
 struct SessionsView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Namespace private var zoomNamespace
-    @State private var viewModel = SessionsViewModel()
+    @StateObject private var viewModel = SessionsViewModel()
     @State private var searchText = ""
     @State private var showingManage = SessionsView.devOpensManage
 
@@ -83,7 +83,6 @@ struct SessionsView: View {
                                         SessionCard(session: session, currency: app.currency)
                                     }
                                     .buttonStyle(.plain)
-                                    .matchedTransitionSource(id: session.id, in: zoomNamespace)
                                 }
                             }
                         }
@@ -112,8 +111,7 @@ struct SessionsView: View {
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationDestination(for: SessionDTO.self) { session in
                 SessionDetailView(session: session)
-                    .environment(viewModel)
-                    .navigationTransition(.zoom(sourceID: session.id, in: zoomNamespace))
+                    .environmentObject(viewModel)
             }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -195,7 +193,7 @@ struct SessionsView: View {
                 }
             }
         }
-        .scrollClipDisabled()
+        .magpieScrollClipDisabled()
     }
 
     private func agentChip(_ id: String, _ title: String) -> some View {
@@ -360,8 +358,8 @@ private struct SessionCard: View {
 // MARK: - 会话详细对话流查看器 (Transcript View)
 private struct SessionDetailView: View {
     let session: SessionDTO
-    @Environment(AppModel.self) private var app
-    @Environment(SessionsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: SessionsViewModel
     @State private var transcript: TranscriptDTO?
     @State private var isLoadingTranscript = false
     @State private var isExporting = false

@@ -3,9 +3,9 @@ import SwiftUI
 /// 网关密钥的 MCP 服务与工具白名单编辑器（`GET /api/caller-keys/mcp` + `POST /api/caller-keys/mcp-key`）。
 struct GatewayKeyMCPPickerSheet: View {
     let keyID: String
-    var viewModel: GatewayViewModel
+    @ObservedObject var viewModel: GatewayViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     private enum Mode: String, CaseIterable, Identifiable {

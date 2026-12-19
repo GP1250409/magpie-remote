@@ -1,11 +1,10 @@
 import Foundation
-import Observation
+import Combine
 
 /// 管理 What's New 的设备本地已读状态、自动延迟触发与手动回看。
 /// 已读版本号仅保存于当前设备的 `UserDefaults`，不启用任何跨设备同步，保证每台设备升级后都能独立提示一次。
-@Observable
 @MainActor
-final class WhatsNewStore {
+final class WhatsNewStore: ObservableObject {
     static let shared = WhatsNewStore()
     static let defaultStorageKey = "magpie_whats_new_last_seen_version"
 
@@ -24,7 +23,7 @@ final class WhatsNewStore {
         }
     }
 
-    var activePresentation: Presentation?
+    @Published var activePresentation: Presentation?
 
     private let defaults: UserDefaults
     private let storageKey: String

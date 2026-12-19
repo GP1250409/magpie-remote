@@ -6,11 +6,11 @@ import SwiftUI
 /// 3. 自适应卡片网格（克制的细线操作胶囊 + 柔和语义类型标签，点击任意卡片打开完整详情页）
 /// 4. npm 全量搜索结果 + 底部手动安装与安全提示
 struct PluginsDiscoverSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openURL) private var openURL
 
-    var viewModel: PluginsViewModel
+    @ObservedObject var viewModel: PluginsViewModel
     let searchText: String
     @Binding var kindFilter: PluginKindFilter
     @Binding var sortOrder: PluginSortOrder
@@ -375,7 +375,7 @@ struct PluginsDiscoverSection: View {
                             let active = kindFilter == kind
                             Button {
                                 MagpieHaptics.light()
-                                withAnimation(.snappy(duration: 0.2)) {
+                                withAnimation(.magpieSnappy(duration: 0.2)) {
                                     kindFilter = kind
                                 }
                             } label: {

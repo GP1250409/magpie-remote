@@ -5,11 +5,11 @@ import UIKit
 /// Usage：对齐官方 Web 的分页结构 —— 总览、请求账本、会话、上下文。
 /// 统计、账本、热力图、上下文全部来自 `/api/usage*`、`/api/sessions`、`/api/context`。
 struct UsageView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
     @AppStorage("magpie_mask_accounts") private var maskAccounts = false
 
-    @State private var viewModel = UsageViewModel()
+    @StateObject private var viewModel = UsageViewModel()
     @State private var isCheckingIn = false
     @State private var overviewSort = "tokens"
     @State private var heatMetric = "calls"
@@ -100,7 +100,7 @@ struct UsageView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 // 1. 账号隐私打码开关 (与 Routing 统一)
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         maskAccounts.toggle()
                         MagpieHaptics.light()
@@ -432,7 +432,7 @@ struct UsageView: View {
                             }
                         }
                     }
-                    .scrollClipDisabled()
+                    .magpieScrollClipDisabled()
 
                     Spacer(minLength: 4)
 
@@ -1513,7 +1513,7 @@ struct UsageView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .scrollClipDisabled()
+            .magpieScrollClipDisabled()
         }
     }
 
@@ -1628,7 +1628,7 @@ struct UsageView: View {
                         }
                         .padding(.vertical, 2)
                     }
-                    .scrollClipDisabled()
+                    .magpieScrollClipDisabled()
 
                     HStack(spacing: 5) {
                         Text(String(localized: "少"))
@@ -2341,7 +2341,7 @@ private struct UsageRequestDetailSheet: View {
     var viewModel: UsageViewModel? = nil
     var isMasked: Bool = false
     var currency: MagpieCurrency = .usd
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var showingRenameClient = false
     @State private var clientNameDraft = ""

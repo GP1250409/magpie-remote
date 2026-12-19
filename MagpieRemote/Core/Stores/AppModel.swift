@@ -1,24 +1,23 @@
 import Foundation
-import Observation
+import Combine
 
 /// 全局应用状态：当前连接、API 客户端、主数据 state。经 `.environment()` 注入。
-@Observable
 @MainActor
-final class AppModel {
+final class AppModel: ObservableObject {
     enum Phase: Sendable {
         case idle, loading, loaded, error
     }
 
-    var activeID: UUID?
-    var activeName: String = ""
-    var activeURL: URL?
-    private(set) var client: MagpieAPIClient?
-    var state: StateDTO?
-    var phase: Phase = .idle
-    var errorMessage: String?
-    var isRefreshing = false
+    @Published var activeID: UUID?
+    @Published var activeName: String = ""
+    @Published var activeURL: URL?
+    @Published private(set) var client: MagpieAPIClient?
+    @Published var state: StateDTO?
+    @Published var phase: Phase = .idle
+    @Published var errorMessage: String?
+    @Published var isRefreshing = false
     /// 最近一次从 `/api/state` 或 `/api/settings` 获取到的有效 USD→CNY 汇率缓存。
-    private(set) var cachedFXRate: Double?
+    @Published private(set) var cachedFXRate: Double?
 
     private let defaults: UserDefaults
     private let lastActiveIDKey = "magpie_last_active_connection_id"

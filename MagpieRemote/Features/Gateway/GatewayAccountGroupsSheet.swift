@@ -3,10 +3,10 @@ import SwiftUI
 /// 账户组编辑器（官方 `/api/account-groups`）：一组跨 Provider 的账号集合，
 /// Key 的账号菜单里可以 "@id" 引用；重命名/成员/删除即时保存。
 struct GatewayAccountGroupsSheet: View {
-    let viewModel: GatewayViewModel
+    @ObservedObject var viewModel: GatewayViewModel
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var groups: [GatewayAccountGroupDTO] = []
     @State private var newName = ""
     @State private var errorMessage: String?
@@ -67,7 +67,7 @@ struct GatewayAccountGroupsSheet: View {
                 }
                 groups = viewModel.accountGroups
             }
-            .onChange(of: viewModel.accountGroups) { _, newValue in
+            .onChange(of: viewModel.accountGroups) { newValue in
                 groups = newValue
             }
         }

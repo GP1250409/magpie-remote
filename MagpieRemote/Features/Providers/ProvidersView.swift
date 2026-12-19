@@ -4,8 +4,8 @@ import UIKit
 /// Providers 视图：1:1 对齐官方 Web / 客户端设计。
 /// 支持官方彩色品牌 Logo、已启用/已停用分组、连通性状态与预设添加。
 struct ProvidersView: View {
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = ProvidersViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = ProvidersViewModel()
     @State private var searchText = ""
     @State private var showingAddSheet = false
     @State private var isOffExpanded = true
@@ -233,7 +233,6 @@ struct ProvidersView: View {
                                                 )
                                             }
                                             .buttonStyle(.plain)
-                                            .matchedTransitionSource(id: provider.id, in: zoomNamespace)
                                             .contextMenu {
                                                 providerContextMenu(provider, currentGroupID: group.id)
                                             }
@@ -266,7 +265,6 @@ struct ProvidersView: View {
                                         )
                                     }
                                     .buttonStyle(.plain)
-                                    .matchedTransitionSource(id: provider.id, in: zoomNamespace)
                                     .contextMenu {
                                         providerContextMenu(provider, currentGroupID: nil)
                                     }
@@ -305,7 +303,6 @@ struct ProvidersView: View {
                                             )
                                         }
                                         .buttonStyle(.plain)
-                                        .matchedTransitionSource(id: provider.id, in: zoomNamespace)
                                         .contextMenu {
                                             providerContextMenu(provider, currentGroupID: nil)
                                         }
@@ -352,11 +349,10 @@ struct ProvidersView: View {
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
                 ProviderDetailView(providerID: id, viewModel: viewModel)
-                    .environment(viewModel)
-                    .navigationTransition(.zoom(sourceID: id, in: zoomNamespace))
+                    .environmentObject(viewModel)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Menu {
                         Button {
                             showingGroupsManager = true
@@ -394,7 +390,7 @@ struct ProvidersView: View {
             }
             .sheet(isPresented: $showingAddSheet) {
                 AddProviderView()
-                    .environment(viewModel)
+                    .environmentObject(viewModel)
             }
             .sheet(isPresented: $showingDisabledModels) {
                 DisabledModelsSheet(viewModel: viewModel)
@@ -457,7 +453,7 @@ struct ProvidersView: View {
                 }
             }
         }
-        .environment(viewModel)
+        .environmentObject(viewModel)
     }
 
     private func toggleProvider(_ id: String, turnOn: Bool) {

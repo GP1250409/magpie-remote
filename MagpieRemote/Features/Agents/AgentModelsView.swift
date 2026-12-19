@@ -6,8 +6,8 @@ import SwiftUI
 struct AgentModelsView: View {
     let agentID: String
 
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = AgentModelsViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = AgentModelsViewModel()
     @State private var mode: Mode = .all
     @State private var groupByMaker = false
     @State private var searchText = ""
@@ -116,10 +116,10 @@ struct AgentModelsView: View {
                 ProgressView(String(localized: "读取模型列表…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if filteredModels.isEmpty {
-                ContentUnavailableView(
+                MagpieEmptyState(
                     String(localized: "没有匹配的模型"),
                     systemImage: "square.grid.2x2",
-                    description: Text(String(localized: "换一个关键词，或把视图切到「全部」。"))
+                    description: String(localized: "换一个关键词，或把视图切到「全部」。")
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -196,13 +196,13 @@ struct AgentModelsView: View {
             }
 
             if mode == .order {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
                 }
             }
         }
         .environment(\.editMode, $editMode)
-        .onChange(of: mode) { _, newMode in
+        .onChange(of: mode) { newMode in
             editMode = newMode == .order ? .active : .inactive
         }
         .task {

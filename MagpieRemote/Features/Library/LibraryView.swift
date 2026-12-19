@@ -4,9 +4,9 @@ import UIKit
 /// Library（扩展库）页：管理共享技能、MCP 服务、环境变量、规则、命令、子代理、Hooks、指令、记忆与作品。
 /// 所有分区与弹层拆分为独立轻量结构体，严格控制在真机 1MB 主线程栈安全预算内。
 struct LibraryView: View {
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = LibraryViewModel()
-    @State private var piRTK = PiRTKViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = LibraryViewModel()
+    @StateObject private var piRTK = PiRTKViewModel()
     @State private var tab: LibraryTab = LibraryView.initialTab
     @State private var searchText = ""
     @State private var modals = LibraryModalState()
@@ -133,9 +133,9 @@ struct LibraryServerEditTarget: Identifiable {
 // MARK: - 主体滚动容器
 
 struct LibraryPageContent: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
-    var piRTK: PiRTKViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
+    @ObservedObject var piRTK: PiRTKViewModel
     @Binding var tab: LibraryView.LibraryTab
     @Binding var searchText: String
     @Binding var modals: LibraryModalState
@@ -186,7 +186,7 @@ struct LibraryPageContent: View {
             prompt: String(localized: "搜索当前分区…")
         )
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 LibraryToolbarMenu(
                     viewModel: viewModel,
                     tab: tab,
@@ -222,8 +222,8 @@ struct LibraryPageContent: View {
 }
 
 private struct LibraryToolbarMenu: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let tab: LibraryView.LibraryTab
     @Binding var modals: LibraryModalState
 
@@ -314,8 +314,8 @@ private struct LibraryToolbarMenu: View {
 
 private struct LibraryActiveSectionView: View {
     let tab: LibraryView.LibraryTab
-    var viewModel: LibraryViewModel
-    var piRTK: PiRTKViewModel
+    @ObservedObject var viewModel: LibraryViewModel
+    @ObservedObject var piRTK: PiRTKViewModel
     let searchText: String
     @Binding var modals: LibraryModalState
 
@@ -352,17 +352,17 @@ private struct LibraryActiveSectionView: View {
         case .artifacts:
             ArtifactsSection(searchText: searchText)
         case .pi:
-            LibraryPiSection().environment(piRTK)
+            LibraryPiSection().environmentObject(piRTK)
         case .omp:
-            LibraryOmpSection().environment(piRTK)
+            LibraryOmpSection().environmentObject(piRTK)
         case .rtk:
-            LibraryRTKSection().environment(piRTK)
+            LibraryRTKSection().environmentObject(piRTK)
         case .bili:
-            LibraryBiliSection(onOpenSettings: { modals.showingBiliSettings = true }).environment(piRTK)
+            LibraryBiliSection(onOpenSettings: { modals.showingBiliSettings = true }).environmentObject(piRTK)
         case .ctxmode:
-            LibraryCtxModeSection().environment(piRTK)
+            LibraryCtxModeSection().environmentObject(piRTK)
         case .browser:
-            LibraryBrowserSection().environment(piRTK)
+            LibraryBrowserSection().environmentObject(piRTK)
         }
     }
 }
@@ -370,7 +370,7 @@ private struct LibraryActiveSectionView: View {
 // MARK: - 顶部概览与横向分区条
 
 private struct LibrarySummaryBar: View {
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     private var skillCount: Int { viewModel.library?.skills?.count ?? 0 }
     private var serverCount: Int { viewModel.library?.servers?.count ?? 0 }
@@ -416,8 +416,8 @@ private struct LibrarySummaryBar: View {
 }
 
 private struct LibraryTabStrip: View {
-    var viewModel: LibraryViewModel
-    var piRTK: PiRTKViewModel
+    @ObservedObject var viewModel: LibraryViewModel
+    @ObservedObject var piRTK: PiRTKViewModel
     @Binding var tab: LibraryView.LibraryTab
 
     var body: some View {
@@ -461,12 +461,12 @@ private struct LibraryTabStrip: View {
                     }
                 }
             }
-            .scrollClipDisabled()
+            .magpieScrollClipDisabled()
             .onAppear {
                 proxy.scrollTo(tab, anchor: .center)
             }
-            .onChange(of: tab) { _, next in
-                withAnimation(.snappy(duration: 0.25)) {
+            .onChange(of: tab) { next in
+                withAnimation(.magpieSnappy(duration: 0.25)) {
                     proxy.scrollTo(next, anchor: .center)
                 }
             }
@@ -514,8 +514,8 @@ private struct LibraryErrorBanner: View {
 // MARK: - 弹窗挂载修饰符
 
 private struct LibraryPresentationsModifier: ViewModifier {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let tab: LibraryView.LibraryTab
     @Binding var modals: LibraryModalState
 
@@ -650,7 +650,7 @@ private struct LibraryPresentationsModifier: ViewModifier {
             }
             .sheet(isPresented: $modals.showingMarket) {
                 LibraryMarketSheet(initialKind: tab == .servers ? "servers" : "skills")
-                    .environment(viewModel)
+                    .environmentObject(viewModel)
             }
             .sheet(isPresented: $modals.showingSecurityScan) {
                 LibrarySecurityScanSheet(viewModel: viewModel)
@@ -689,8 +689,8 @@ private struct LibraryPresentationsModifier: ViewModifier {
 // MARK: - 技能分区
 
 struct LibrarySkillsSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
     let onSelectSkill: (LibrarySkillDTO) -> Void
     let onCreateSkill: () -> Void
@@ -855,7 +855,7 @@ struct LibrarySkillsSection: View {
 
 private struct LibrarySkillRowCard: View {
     let skill: LibrarySkillDTO
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -920,8 +920,8 @@ private struct LibrarySkillRowCard: View {
 // MARK: - MCP 服务分区
 
 struct LibraryServersSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
     let onSelectServer: (LibraryServerDTO) -> Void
     let onAddServer: () -> Void
@@ -1148,7 +1148,7 @@ private struct LibraryServerRowCard: View {
     let server: LibraryServerDTO
     let checkStatus: LibraryMCPServerStatusDTO?
     let mcpHubEnabled: Bool
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -1239,8 +1239,8 @@ private struct LibraryServerRowCard: View {
 // MARK: - 共享指令分区
 
 struct LibraryInstructionsSection: View {
-    @Environment(AppModel.self) private var app
-    @Bindable var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     private var instructions: LibraryInstructionsDTO? { viewModel.library?.instructions }
     private var instructionAgentList: [LibraryInstructionsAgentDTO] { instructions?.agents ?? [] }
@@ -1338,7 +1338,7 @@ struct LibraryInstructionsSection: View {
             }
         }
         .onAppear { viewModel.primeInstructionsIfNeeded() }
-        .onChange(of: viewModel.revision) { _, _ in viewModel.primeInstructionsIfNeeded() }
+        .onChange(of: viewModel.revision) { _ in viewModel.primeInstructionsIfNeeded() }
     }
 
     private func saveInstructions(agents: [String]? = nil) {
@@ -1910,7 +1910,7 @@ private struct LibraryServerDetailSheet: View {
             .navigationTitle(server.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(String(localized: "编辑"), action: onEdit)
                 }
                 ToolbarItem(placement: .confirmationAction) {

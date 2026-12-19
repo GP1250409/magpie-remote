@@ -8,9 +8,9 @@ import UIKit
 /// 4. 逐项脱敏明细（点击展开原值、复制、加入永不脱敏）
 struct MaskingRecordDetailSheet: View {
     let initialRecord: MaskingRecordDTO
-    var viewModel: MaskingViewModel
+    @ObservedObject var viewModel: MaskingViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     private enum ContentViewMode: String, CaseIterable, Identifiable {
@@ -546,7 +546,7 @@ struct MaskingRecordDetailSheet: View {
 
         return VStack(alignment: .leading, spacing: 8) {
             Button {
-                withAnimation(.snappy(duration: 0.2)) {
+                withAnimation(.magpieSnappy(duration: 0.2)) {
                     pickedPlaceholder = isPicked ? nil : value.p
                 }
                 MagpieHaptics.light()

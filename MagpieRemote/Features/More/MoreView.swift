@@ -4,7 +4,7 @@ import Foundation
 /// 「更多」页：自定义的原生导航中心，承载官方 Web 手机端的更多页面。
 /// 与系统自动 More 列表不同，这里用品牌化卡片直接呈现每个页面与其状态。
 struct MoreView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Namespace private var zoomNamespace
     @State private var showingCustomizationSheet = false
 
@@ -37,7 +37,7 @@ struct MoreView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showingCustomizationSheet = true
                     } label: {
@@ -53,7 +53,6 @@ struct MoreView: View {
             .navigationDestination(for: MorePage.self) { page in
                 page.destination
                     .environment(\.magpieEmbeddedNavigation, true)
-                    .navigationTransition(.zoom(sourceID: page, in: zoomNamespace))
             }
             .refreshable { await app.refresh() }
         }
@@ -158,7 +157,6 @@ struct MoreView: View {
                 NavigationLink(value: page) {
                     bubble(page)
                 }
-                .matchedTransitionSource(id: page, in: zoomNamespace)
                 .buttonStyle(MagpiePressableStyle())
             }
         }

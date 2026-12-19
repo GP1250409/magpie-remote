@@ -4,8 +4,8 @@ import UIKit
 // MARK: - 1. Library 共享规则 (`rules` / `ruleAgents`)
 
 struct LibraryRulesSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
 
     @State private var editingTarget: RuleEditTarget?
@@ -289,8 +289,8 @@ private struct LibraryRuleEditorSheet: View {
 // MARK: - 2. Library 共享斜杠命令 (`commands` / `commandAgents` / `commands/probe`)
 
 struct LibraryCommandsSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
 
     @State private var editingTarget: CommandEditTarget?
@@ -570,9 +570,9 @@ private struct LibraryCommandEditorSheet: View {
 }
 
 struct LibraryCommandImportSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     @State private var candidates: [LibraryCommandCandidateDTO] = []
     @State private var selectedPaths: Set<String> = []
@@ -587,18 +587,18 @@ struct LibraryCommandImportSheet: View {
                 if probing {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let probeError, !probeError.isEmpty {
-                    ContentUnavailableView {
-                        Label(String(localized: "扫描斜杠命令失败"), systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text(probeError)
-                    } actions: {
+                    MagpieEmptyState(
+                        String(localized: "扫描斜杠命令失败"),
+                        systemImage: "exclamationmark.triangle",
+                        description: probeError
+                    ) {
                         Button(String(localized: "重试")) {
                             Task { await runProbe() }
                         }
                         .buttonStyle(.borderedProminent)
                     }
                 } else if candidates.isEmpty {
-                    ContentUnavailableView(
+                    MagpieEmptyState(
                         String(localized: "未发现可导入命令"),
                         systemImage: "slash.circle"
                     )
@@ -722,8 +722,8 @@ struct LibraryCommandImportSheet: View {
 // MARK: - 3. Library 自定义子代理 (`subagents` + front-matter 编辑 + 按 Agent 批量开关 + 仓库导入)
 
 struct LibrarySubagentsSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
 
     @State private var editingTarget: SubagentEditTarget?
@@ -1080,14 +1080,14 @@ struct LibrarySubagentEditorSheet: View {
                             Text("Claude Code").tag("claude")
                             Text("OpenCode").tag("opencode")
                         }
-                        .onChange(of: shape) { _, _ in frontEdited = true }
+                        .onChange(of: shape) { _ in frontEdited = true }
 
                         TextEditor(text: $frontText)
                             .font(.system(size: 12, design: .monospaced))
                             .frame(minHeight: 100)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                            .onChange(of: frontText) { _, _ in frontEdited = true }
+                            .onChange(of: frontText) { _ in frontEdited = true }
 
                         if let left = existing?.frontLeft, !left.isEmpty {
                             Text(String(localized: "已安全忽略字段：\(left.joined(separator: ", "))"))
@@ -1182,9 +1182,9 @@ struct LibrarySubagentEditorSheet: View {
 }
 
 private struct LibrarySubagentImportSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     @State private var source = ""
     @State private var probedSource = ""
@@ -1292,7 +1292,7 @@ private struct LibrarySubagentImportSheet: View {
                     selectedAgents = Set(supportedAgents.map(\.id))
                 }
             }
-            .onChange(of: source) { _, _ in
+            .onChange(of: source) { _ in
                 if trimmedSource != probedSource {
                     probeGeneration += 1
                     probing = false
@@ -1357,8 +1357,8 @@ private struct LibrarySubagentImportSheet: View {
 // MARK: - 4. Library Hooks (`hooks` / `hookAgents` / `foundHooks`)
 
 struct LibraryHooksSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
 
     @State private var editingTarget: HookEditTarget?
@@ -1750,7 +1750,7 @@ private struct LibraryHookEditorSheet: View {
 
 struct LibraryAssignedAgentsBar: View {
     let agentIDs: [String]
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     var body: some View {
         HStack(spacing: 6) {
@@ -1812,9 +1812,9 @@ private struct LibraryFoundHookBringInSheet: View {
     let item: LibraryFoundHookDTO
     let existingHook: LibraryHookDTO?
     let hookAgents: [LibraryHookAgentDTO]
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedExtraAgents: Set<String> = []

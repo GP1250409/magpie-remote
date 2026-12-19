@@ -1,23 +1,22 @@
 import Foundation
-import Observation
+import Combine
 
 /// Library › Memory：记忆的读取、编辑、状态流转与蒸馏/语义检索设置。
-@Observable
 @MainActor
-final class MemoryViewModel {
-    var data: MemoryResponseDTO?
-    var distill: MemoryDistillDTO?
-    var semantic: MemorySemanticDTO?
-    var claudeMem: ClaudeMemStatusDTO?
-    var claudeMemNotice: String?
-    var stats: MemoryStatsDTO?
-    var statsDays = 7
-    var isLoadingStats = false
-    var isLoading = false
-    var isSaving = false
-    var errorMessage: String?
+final class MemoryViewModel: ObservableObject {
+    @Published var data: MemoryResponseDTO?
+    @Published var distill: MemoryDistillDTO?
+    @Published var semantic: MemorySemanticDTO?
+    @Published var claudeMem: ClaudeMemStatusDTO?
+    @Published var claudeMemNotice: String?
+    @Published var stats: MemoryStatsDTO?
+    @Published var statsDays = 7
+    @Published var isLoadingStats = false
+    @Published var isLoading = false
+    @Published var isSaving = false
+    @Published var errorMessage: String?
     /// 语义排序后的 id 顺序（`/api/memory/rank`）。
-    var rankedIDs: [String] = []
+    @Published var rankedIDs: [String] = []
 
     var memories: [MemoryDTO] { data?.memories ?? [] }
     var projects: [String: MemoryProjectDTO] { data?.projects ?? [:] }

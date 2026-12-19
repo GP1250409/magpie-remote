@@ -3,8 +3,8 @@ import SwiftUI
 /// Sessions › 管理：录制、读取来源、按 Agent 删除会话、回收站恢复。
 struct SessionsManageSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = SessionsManageViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = SessionsManageViewModel()
 
     @State private var selectedIDs: Set<String> = []
     @State private var confirmingPurgeAll = false
@@ -332,7 +332,7 @@ struct SessionsManageSheet: View {
             }
             .padding(.horizontal, 2)
         }
-        .scrollClipDisabled()
+        .magpieScrollClipDisabled()
     }
 
     // MARK: - 会话

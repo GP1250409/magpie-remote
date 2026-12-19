@@ -3,10 +3,10 @@ import SwiftUI
 /// 路由管理与实时决策中心（1:1 复刻 Web 路由引擎与原生 Liquid Glass 体验）
 /// 支持实时毫秒级长轮询流、按请求/按会话/按密钥三种分组、历史回溯、流动决策舞台及候选权衡链路。
 struct RoutingView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @AppStorage("magpie_mask_accounts") private var maskAccounts = false
 
-    @State private var viewModel = RoutingViewModel()
+    @StateObject private var viewModel = RoutingViewModel()
     @State private var selectedRoute: GatewayRouteDTO?
     @State private var searchText = ""
     @State private var expandedSessionIDs: Set<String> = []
@@ -77,7 +77,7 @@ struct RoutingView: View {
             .searchable(text: $searchText, prompt: String(localized: "搜索模型、提供方、Agent 或会话…"))
             .toolbar {
                 // 1. 账号脱敏遮蔽开关 (Web 1:1 Hide accounts)
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         maskAccounts.toggle()
                         MagpieHaptics.light()
@@ -94,7 +94,7 @@ struct RoutingView: View {
                 }
 
                 // 2. 快捷跳往路由组
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showingGroupsSheet = true
                     } label: {
@@ -738,9 +738,9 @@ struct RoutingRouteDetailSheet: View {
     let route: GatewayRouteDTO
     var isMasked: Bool = false
     var currency: MagpieCurrency = .usd
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var helperVM = RoutingViewModel()
+    @StateObject private var helperVM = RoutingViewModel()
     @State private var archivePreview: ArchivePreviewDTO?
     @State private var replyPreview: PromptReplyDTO?
     @State private var isLoadingContent = false

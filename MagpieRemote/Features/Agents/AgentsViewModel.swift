@@ -1,24 +1,23 @@
 import Foundation
-import Observation
+import Combine
 
 /// Agents 页 ViewModel：选模型、页面面板与行操作。
-@Observable
 @MainActor
-final class AgentsViewModel {
-    var isSaving = false
-    var saveError: String?
+final class AgentsViewModel: ObservableObject {
+    @Published var isSaving = false
+    @Published var saveError: String?
 
-    var quotas: [QuotaItemDTO] = []
-    var groups: [GroupDTO] = []
-    var usageAgents: [UsageGroupDTO] = []
-    var modelSpeeds: [String: ModelSpeedDTO] = [:]
-    var modelLoads = ModelLoadsSnapshot()
-    var isLoadingPanels = false
-    var clis: [String: AgentCLIDTO] = [:]
-    var clisPending = false
-    var isLoadingCLIs = false
-    var installs: [AgentInstallDTO] = []
-    var drifts: [String: AgentDriftDetailDTO] = [:]
+    @Published var quotas: [QuotaItemDTO] = []
+    @Published var groups: [GroupDTO] = []
+    @Published var usageAgents: [UsageGroupDTO] = []
+    @Published var modelSpeeds: [String: ModelSpeedDTO] = [:]
+    @Published var modelLoads = ModelLoadsSnapshot()
+    @Published var isLoadingPanels = false
+    @Published var clis: [String: AgentCLIDTO] = [:]
+    @Published var clisPending = false
+    @Published var isLoadingCLIs = false
+    @Published var installs: [AgentInstallDTO] = []
+    @Published var drifts: [String: AgentDriftDetailDTO] = [:]
 
     /// 为某 Agent 的某字段选值（核心「选模型」动作），成功后应用返回的最新 state。
     func pick(

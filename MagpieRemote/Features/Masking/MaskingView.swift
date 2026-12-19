@@ -5,7 +5,7 @@ import UIKit
 /// 主视口由「没让厂商看到的」英雄流向卡、按请求/按值切换与 Facet 筛选条、
 /// 按天分组的请求表格（或高频脱敏值排行）构成；规则配置与沙盒预览收纳在原生 Sheet 中保持主面清爽。
 struct MaskingView: View {
-    @State private var viewModel = MaskingViewModel()
+    @StateObject private var viewModel = MaskingViewModel()
     @State private var modals = MaskingModalState()
 
     var body: some View {
@@ -25,8 +25,8 @@ struct MaskingModalState {
 // MARK: - 页面主体（轻量拆分，保持真机 1MB 主线程栈安全）
 
 private struct MaskingPageContent: View {
-    @Environment(AppModel.self) private var app
-    @Bindable var viewModel: MaskingViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: MaskingViewModel
     @Binding var modals: MaskingModalState
 
     @State private var lastSearchedQuery = ""
@@ -89,7 +89,7 @@ private struct MaskingPageContent: View {
         .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     modals.showingTrySandbox = true
                 } label: {
@@ -168,8 +168,8 @@ private struct MaskingPageContent: View {
 // MARK: - 列表控制栏 + Facet 筛选 + 按请求 / 按值主体
 
 struct MaskingListSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: MaskingViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: MaskingViewModel
     let onSelectRecord: (MaskingRecordDTO) -> Void
     let onRequestClear: () -> Void
 
@@ -290,7 +290,7 @@ struct MaskingListSection: View {
     private func modeButton(_ mode: MaskingListMode, title: String) -> some View {
         let active = viewModel.mode == mode
         return Button {
-            withAnimation(.snappy(duration: 0.2)) {
+            withAnimation(.magpieSnappy(duration: 0.2)) {
                 viewModel.mode = mode
             }
             MagpieHaptics.light()
@@ -467,7 +467,7 @@ struct MaskingListSection: View {
                 }
             }
         }
-        .scrollClipDisabled()
+        .magpieScrollClipDisabled()
     }
 
     // MARK: - 按请求：按天分组的单表列表（对齐 masking-zh-dark.png）
@@ -844,9 +844,9 @@ struct MaskingListSection: View {
 // MARK: - 脱敏规则与导入导出快速设置 Sheet
 
 private struct MaskingQuickSettingsSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: MaskingViewModel
+    @ObservedObject var viewModel: MaskingViewModel
 
     @State private var showingImportSheet = false
     @State private var importText = ""
@@ -980,9 +980,9 @@ private struct MaskingQuickSettingsSheet: View {
 // MARK: - 试一试实时脱敏沙盒 Sheet
 
 private struct MaskingTrySandboxSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: MaskingViewModel
+    @ObservedObject var viewModel: MaskingViewModel
 
     @State private var sample = """
     curl https://api.example.com/v1 \\

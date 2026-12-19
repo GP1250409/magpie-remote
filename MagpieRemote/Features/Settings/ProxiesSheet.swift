@@ -2,9 +2,9 @@ import SwiftUI
 
 /// 命名代理管理（HTTP / HTTPS / SOCKS5 / SSH）：对齐 upstream Settings › Network › Proxies。
 struct ProxiesSheet: View {
-    let viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     private var proxies: [SavedProxyDTO] {
@@ -32,10 +32,10 @@ struct ProxiesSheet: View {
 
                 if proxies.isEmpty {
                     Section {
-                        ContentUnavailableView(
+                        MagpieEmptyState(
                             String(localized: "暂无命名代理"),
                             systemImage: "network.badge.shield.half.filled",
-                            description: Text(String(localized: "支持添加 HTTP、SOCKS5 或 SSH 隧道代理，供指定 Provider 选用。"))
+                            description: String(localized: "支持添加 HTTP、SOCKS5 或 SSH 隧道代理，供指定 Provider 选用。")
                         )
                     }
                 } else {
@@ -228,9 +228,9 @@ struct ProxiesSheet: View {
 private struct ProxyEditorSheet: View {
     let existing: SavedProxyDTO?
     let allProxies: [SavedProxyDTO]
-    let viewModel: SettingsViewModel
+    @ObservedObject var viewModel: SettingsViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var kind = "http"

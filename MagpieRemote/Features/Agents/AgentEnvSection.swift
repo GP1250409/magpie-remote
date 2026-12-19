@@ -27,10 +27,10 @@ private struct AgentEnvErrorBanner: View {
 }
 
 struct AgentEnvSectionView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let agentID: String
 
-    @State private var libraryVM = LibraryViewModel()
+    @StateObject private var libraryVM = LibraryViewModel()
     @State private var editingTarget: EnvEditTarget?
     @State private var pendingDelete: LibraryEnvVarDTO?
 
@@ -260,11 +260,11 @@ private struct AgentEnvVarRow: View {
 
                 Button {
                     UIPasteboard.general.string = item.value
-                    withAnimation(.snappy(duration: 0.2)) { isCopied = true }
+                    withAnimation(.magpieSnappy(duration: 0.2)) { isCopied = true }
                     MagpieHaptics.success()
                     Task {
                         try? await Task.sleep(for: .milliseconds(1400))
-                        withAnimation(.snappy(duration: 0.2)) { isCopied = false }
+                        withAnimation(.magpieSnappy(duration: 0.2)) { isCopied = false }
                     }
                 } label: {
                     Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
@@ -313,9 +313,9 @@ private struct AgentEnvVarRow: View {
 // MARK: - Agent 遥测与独立应用开关卡片
 
 struct AgentRuntimeSwitchesCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let agent: AgentDTO
-    var actionVM: AgentsViewModel
+    @ObservedObject var actionVM: AgentsViewModel
     let onMessage: (String) -> Void
 
     var body: some View {
@@ -418,10 +418,10 @@ struct AgentRuntimeSwitchesCard: View {
 // MARK: - Agent 插件自定义字段行（toggle / choice）
 
 struct AgentPluginSettingRow: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let agentID: String
     let field: FieldDTO
-    var actionVM: AgentsViewModel
+    @ObservedObject var actionVM: AgentsViewModel
     let onMessage: (String) -> Void
 
     var body: some View {

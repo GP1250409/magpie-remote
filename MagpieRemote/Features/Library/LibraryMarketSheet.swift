@@ -5,8 +5,8 @@ struct LibraryMarketSheet: View {
     var initialKind: String = "skills"
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(LibraryViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: LibraryViewModel
 
     @State private var kind = "skills"
     @State private var searchText = ""
@@ -110,10 +110,10 @@ struct LibraryMarketSheet: View {
                     ProgressView(String(localized: "读取市场…"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if items.isEmpty {
-                    ContentUnavailableView(
+                    MagpieEmptyState(
                         String(localized: "没有可显示的条目"),
                         systemImage: "storefront",
-                        description: Text(String(localized: "换一个关键词，或稍后再试。"))
+                        description: String(localized: "换一个关键词，或稍后再试。")
                     )
                     .frame(maxHeight: .infinity)
                 } else {
@@ -141,7 +141,7 @@ struct LibraryMarketSheet: View {
                 kind = initialKind
                 await loadAsync()
             }
-            .onChange(of: kind) { _, _ in
+            .onChange(of: kind) { _ in
                 load()
             }
             .sheet(item: $serverFormItem) { item in

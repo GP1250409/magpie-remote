@@ -4,8 +4,8 @@ import UIKit
 /// 路由组列表页：1:1 对齐官方 Web / 客户端设计。
 /// 支持自动发现组与自定义组切换、策略彩色徽章（Smart / Order / Rotate / Usage / Pace）及就绪状态。
 struct GroupsView: View {
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = GroupsViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = GroupsViewModel()
     @State private var searchText = ""
     @State private var filterTab = FilterTab.all
     @State private var activeSheet: ActiveSheet?
@@ -130,7 +130,6 @@ struct GroupsView: View {
                                         )
                                     }
                                     .buttonStyle(.plain)
-                                    .matchedTransitionSource(id: group.ref, in: zoomNamespace)
                                     .contextMenu {
                                         Button {
                                             activeSheet = .edit(group.id)
@@ -200,8 +199,7 @@ struct GroupsView: View {
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationDestination(for: String.self) { ref in
                 GroupDetailView(groupRef: ref, viewModel: viewModel)
-                    .environment(viewModel)
-                    .navigationTransition(.zoom(sourceID: ref, in: zoomNamespace))
+                    .environmentObject(viewModel)
             }
             .overlay {
                 if viewModel.isLoading && viewModel.groups.isEmpty {
@@ -219,7 +217,7 @@ struct GroupsView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Menu {
                         Button {
                             activeSheet = .smartCreate
@@ -273,7 +271,7 @@ struct GroupsView: View {
                 Text(String(localized: "删除后，使用 group/\(deletingGroupID ?? "") 的 Agent 需要改选其它模型。"))
             }
         }
-        .environment(viewModel)
+        .environmentObject(viewModel)
     }
 
     // MARK: - 自动发现
@@ -325,7 +323,7 @@ struct GroupsView: View {
                 items: viewModel.skippable,
                 current: viewModel.skip ?? []
             )
-            .environment(viewModel)
+            .environmentObject(viewModel)
         }
     }
 
@@ -338,7 +336,7 @@ struct GroupsView: View {
         switch sheet {
         case .create:
             GroupEditView(editing: nil)
-                .environment(viewModel)
+                .environmentObject(viewModel)
         case .smartCreate:
             GroupSmartDraftSheet(editing: nil, viewModel: viewModel)
         case .smartEdit(let id):
@@ -355,7 +353,7 @@ struct GroupsView: View {
             }
         case .importGroup:
             GroupImportSheet()
-                .environment(viewModel)
+                .environmentObject(viewModel)
         case .arrange:
             MagpieOrderSheet(
                 title: String(localized: "路由组顺序"),
@@ -386,7 +384,7 @@ struct GroupsView: View {
         case .edit(let id):
             if let group = viewModel.group(id: id) {
                 GroupEditView(editing: group)
-                    .environment(viewModel)
+                    .environmentObject(viewModel)
             }
         case .reorder(let id):
             if let group = viewModel.group(id: id) {
@@ -411,7 +409,7 @@ struct GroupsView: View {
         case .share(let id):
             if let group = viewModel.group(id: id) {
                 GroupShareSheet(group: group)
-                    .environment(viewModel)
+                    .environmentObject(viewModel)
             }
         }
     }
@@ -511,7 +509,7 @@ struct GroupsView: View {
                     }
                 }
             }
-            .scrollClipDisabled()
+            .magpieScrollClipDisabled()
         }
     }
 
@@ -604,8 +602,8 @@ private struct GroupSkipSheet: View {
     let items: [GroupSkippableDTO]
     let current: [String]
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: GroupsViewModel
     @State private var excluded: Set<String> = []
     @State private var ofOneDraft = false
     @State private var defaultSink = false
@@ -759,8 +757,8 @@ private struct GroupSkipSheet: View {
 // MARK: - 导入路由组
 private struct GroupImportSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: GroupsViewModel
 
     @State private var text = ""
     @State private var replaceExisting = false
@@ -928,8 +926,8 @@ private struct GroupImportSheet: View {
 private struct GroupShareSheet: View {
     let group: GroupDTO
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: GroupsViewModel
     @State private var text: String?
     @State private var shareTitle = ""
     @State private var shareDesc = ""

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import SwiftUI
 
 // MARK: - 脱敏概览
@@ -473,31 +473,30 @@ enum MaskingFormat {
 
 // MARK: - ViewModel
 
-@Observable
 @MainActor
-final class MaskingViewModel {
-    var summary: MaskingSummaryDTO?
-    var records: [MaskingRecordDTO] = []
-    var providerDirectory: [String: (name: String, icon: String?)] = [:]
-    var hasMore = false
-    var isLoading = false
-    var isLoadingMore = false
-    var isClearing = false
-    var isToggling = false
-    var errorMessage: String?
+final class MaskingViewModel: ObservableObject {
+    @Published var summary: MaskingSummaryDTO?
+    @Published var records: [MaskingRecordDTO] = []
+    @Published var providerDirectory: [String: (name: String, icon: String?)] = [:]
+    @Published var hasMore = false
+    @Published var isLoading = false
+    @Published var isLoadingMore = false
+    @Published var isClearing = false
+    @Published var isToggling = false
+    @Published var errorMessage: String?
 
-    var preview: MaskingPreviewDTO?
-    var isPreviewing = false
-    var previewError: String?
+    @Published var preview: MaskingPreviewDTO?
+    @Published var isPreviewing = false
+    @Published var previewError: String?
 
-    var days = 7
-    var mode: MaskingListMode = .requests
-    var facet: MaskingFacet = .all
-    var kindFilter = ""
-    var agentFilter = ""
-    var providerFilter = ""
-    var query = ""
-    var hasUnknownSearchValues = false
+    @Published var days = 7
+    @Published var mode: MaskingListMode = .requests
+    @Published var facet: MaskingFacet = .all
+    @Published var kindFilter = ""
+    @Published var agentFilter = ""
+    @Published var providerFilter = ""
+    @Published var query = ""
+    @Published var hasUnknownSearchValues = false
 
     /// 记住关闭脱敏前的「个人信息 (PII)」开关状态，再次一键开启时按原样恢复。
     private var rememberedPersonal = false

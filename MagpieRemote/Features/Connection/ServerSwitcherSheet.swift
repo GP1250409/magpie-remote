@@ -1,17 +1,17 @@
-import SwiftData
 import SwiftUI
 
 // MARK: - 多服务器管理
 struct ServerSwitcherSheet: View {
-    @Query(sort: \Connection.sortOrder) private var connections: [Connection]
-    @Environment(AppModel.self) private var app
-    @Environment(\.modelContext) private var context
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var connectionStore: ConnectionStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var showingAdd = false
     @State private var editing: Connection?
     @State private var switchingID: UUID?
     @State private var errorMessage: String?
+
+    private var connections: [Connection] { connectionStore.sortedConnections }
 
     private var activeConnection: Connection? {
         connections.first { $0.id == app.activeID }
@@ -171,8 +171,7 @@ struct ServerSwitcherSheet: View {
     private func delete(_ connection: Connection) {
         let wasActive = connection.id == app.activeID
         KeychainStore.delete(for: connection.id.uuidString)
-        context.delete(connection)
-        try? context.save()
+        connectionStore.delete(connection)
         if wasActive {
             app.disconnect()
             dismiss()

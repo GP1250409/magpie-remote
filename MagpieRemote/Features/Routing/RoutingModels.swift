@@ -1,6 +1,6 @@
 import Foundation
+import Combine
 import SwiftUI
-import Observation
 
 // MARK: - 网关路由模型 (与 Go 后端 traceJSON / routeJSON / gateway.Route 1:1 对齐)
 
@@ -556,33 +556,32 @@ enum RouteFilterStatus: String, CaseIterable, Identifiable {
 }
 
 // MARK: - 路由控制中心 ViewModel（真正支持 1:1 毫秒级长轮询与历史回溯）
-@Observable
 @MainActor
-final class RoutingViewModel {
+final class RoutingViewModel: ObservableObject {
     /// 完整路由列表（实时流或当前选定日期的历史记录，时间倒序）
-    var routes: [GatewayRouteDTO] = []
+    @Published var routes: [GatewayRouteDTO] = []
 
     /// 当前选中的日期（nil 表示 Live 实时流；非空如 "2026-11-15" 表示查看历史归档）
-    var selectedDay: String? = nil
+    @Published var selectedDay: String? = nil
 
     /// 可查看的历史日期列表（从 /api/gateway/history 获取）
-    var availableDays: [String] = []
+    @Published var availableDays: [String] = []
 
     /// 当前分组模式
-    var viewMode: RoutingViewMode = .byRequest
+    @Published var viewMode: RoutingViewMode = .byRequest
 
     /// 状态过滤条件
-    var filterStatus: RouteFilterStatus = .all
+    @Published var filterStatus: RouteFilterStatus = .all
 
     /// 实时是否正常服务
-    var isLiveMine = true
-    var isLoading = false
-    var isLongPollingActive = false
-    var errorMessage: String?
-    var lastUpdated: Date?
+    @Published var isLiveMine = true
+    @Published var isLoading = false
+    @Published var isLongPollingActive = false
+    @Published var errorMessage: String?
+    @Published var lastUpdated: Date?
 
     /// 网关对当前日期的总请求 / 改写 / 错误统计（原版 rt-stats）
-    var totals: GatewayTalliesDTO?
+    @Published var totals: GatewayTalliesDTO?
 
     /// 内存路由池（按 ID 增量合并，最多保留 100 条）
     private var livePool: [Int64: GatewayRouteDTO] = [:]

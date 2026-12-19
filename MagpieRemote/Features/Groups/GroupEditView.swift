@@ -8,8 +8,8 @@ struct GroupEditView: View {
     var onSaved: ((String) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var app
-    @Environment(GroupsViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: GroupsViewModel
 
     @State private var nameDraft = ""
     @State private var idDraft = ""
@@ -140,22 +140,22 @@ struct GroupEditView: View {
             }
             .task { primeIfNeeded() }
             .onAppear { primeIfNeeded() }
-            .onChange(of: showingAdvanced) { _, open in
+            .onChange(of: showingAdvanced) { open in
                 if open { schedulePlanPreview() }
             }
-            .onChange(of: routingDraft) { _, _ in
+            .onChange(of: routingDraft) { _ in
                 if showingAdvanced { schedulePlanPreview() }
             }
-            .onChange(of: members) { _, _ in
+            .onChange(of: members) { _ in
                 if showingAdvanced { schedulePlanPreview() }
             }
-            .onChange(of: affinityDraft) { _, _ in
+            .onChange(of: affinityDraft) { _ in
                 if showingAdvanced { schedulePlanPreview() }
             }
-            .onChange(of: sinkDraft) { _, _ in
+            .onChange(of: sinkDraft) { _ in
                 if showingAdvanced { schedulePlanPreview() }
             }
-            .onChange(of: speedDraft) { _, _ in
+            .onChange(of: speedDraft) { _ in
                 if showingAdvanced { schedulePlanPreview() }
             }
         }

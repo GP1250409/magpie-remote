@@ -6,11 +6,11 @@ import UIKit
 struct ProviderDetailView: View {
     let providerID: String
     var viewModel: ProvidersViewModel? = nil
-    @Environment(AppModel.self) private var app
-    @Environment(ProvidersViewModel.self) private var envViewModel: ProvidersViewModel?
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var envViewModel: ProvidersViewModel?
     @Environment(\.dismiss) private var dismiss
     @AppStorage("magpie_mask_accounts") private var maskAccounts = false
-    @State private var fallbackViewModel = ProvidersViewModel()
+    @StateObject private var fallbackViewModel = ProvidersViewModel()
 
     private var activeVM: ProvidersViewModel {
         viewModel ?? envViewModel ?? fallbackViewModel
@@ -200,7 +200,7 @@ struct ProviderDetailView: View {
         .navigationTitle(provider?.name ?? String(localized: "Provider"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 Menu {
                     Button {
                         renameIDDraft = providerID
@@ -3547,7 +3547,7 @@ private struct ProviderModelSettingsSheet: View {
     let model: ProviderModelDTO
     let picksUpstream: Bool
     let currentUpstream: String
-    @Bindable var viewModel: ProvidersViewModel
+    @ObservedObject var viewModel: ProvidersViewModel
     let name: String
     let context: String
     let output: String

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// `POST /api/caller-keys/limit-key` 的 `limit` 对象。
 /// 只带用户可设置的字段；`since` 由服务端维护。
@@ -58,24 +58,23 @@ struct GatewayFixDTO: Codable, Sendable, Hashable {
     }
 }
 
-@Observable
 @MainActor
-final class GatewayViewModel {
-    var keys: [GatewayKeyDTO] = []
-    var gateway: GatewayStateDTO?
-    var models: [GatewayModelDTO] = []
-    var accounts: [GatewayModelDTO] = []
-    var accountWindows: [GatewayAccountWindowDTO] = []
-    var accountGroups: [GatewayAccountGroupDTO] = []
-    var mcpServers: [GatewayMCPServerDTO] = []
-    var agentsOff = AgentsOffDTO()
-    var callDetail: GatewayCallDetailDTO?
-    var gatewayFixNotice: String?
-    var gatewayMode: String = ""
-    var isLoading = false
-    var isOperating = false
-    var isUpdatingAgentsOff = false
-    var errorMessage: String?
+final class GatewayViewModel: ObservableObject {
+    @Published var keys: [GatewayKeyDTO] = []
+    @Published var gateway: GatewayStateDTO?
+    @Published var models: [GatewayModelDTO] = []
+    @Published var accounts: [GatewayModelDTO] = []
+    @Published var accountWindows: [GatewayAccountWindowDTO] = []
+    @Published var accountGroups: [GatewayAccountGroupDTO] = []
+    @Published var mcpServers: [GatewayMCPServerDTO] = []
+    @Published var agentsOff = AgentsOffDTO()
+    @Published var callDetail: GatewayCallDetailDTO?
+    @Published var gatewayFixNotice: String?
+    @Published var gatewayMode: String = ""
+    @Published var isLoading = false
+    @Published var isOperating = false
+    @Published var isUpdatingAgentsOff = false
+    @Published var errorMessage: String?
 
     func load(client: MagpieAPIClient) async {
         isLoading = true

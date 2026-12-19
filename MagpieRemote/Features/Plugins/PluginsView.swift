@@ -4,7 +4,7 @@ import SwiftUI
 /// 参照 Magpie 官方插件商店重构为「商店 / 已安装 / 内置」三段式体验，
 /// 配合每周精选、分类排序筛选、克制细线按钮、完整插件详情页与独立运行环境设置 Sheet。
 struct PluginsView: View {
-    @State private var viewModel = PluginsViewModel()
+    @StateObject private var viewModel = PluginsViewModel()
     @State private var modals = PluginsModalState()
 
     var body: some View {
@@ -33,8 +33,8 @@ enum PluginPrimaryTab: String, CaseIterable, Identifiable, Hashable {
 // MARK: - 页面主体
 
 struct PluginsPageContent: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: PluginsViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: PluginsViewModel
     @Binding var modals: PluginsModalState
 
     @State var tab: PluginPrimaryTab = .discover
@@ -74,7 +74,7 @@ struct PluginsPageContent: View {
                         onRequestRemove: { modals.pendingRemoval = $0 },
                         onOpenRuntimeSettings: { modals.showingRuntimeSettings = true },
                         onJumpToDiscover: {
-                            withAnimation(.snappy(duration: 0.22)) { tab = .discover }
+                            withAnimation(.magpieSnappy(duration: 0.22)) { tab = .discover }
                         }
                     )
                 case .builtin:
@@ -93,7 +93,7 @@ struct PluginsPageContent: View {
                 submitNPMSearch()
             }
         }
-        .onChange(of: searchText) { _, newValue in
+        .onChange(of: searchText) { newValue in
             if newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 viewModel.searchHits = []
             }
@@ -102,7 +102,7 @@ struct PluginsPageContent: View {
         .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     modals.showingRuntimeSettings = true
                 } label: {
@@ -209,7 +209,7 @@ struct PluginsPageContent: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy(duration: 0.25), value: viewModel.installingSpec != nil)
+        .animation(.magpieSnappy(duration: 0.25), value: viewModel.installingSpec != nil)
     }
 
     // MARK: - 顶部三段切换栏（克制现代风格 + 未读更新小红点）
@@ -253,7 +253,7 @@ struct PluginsPageContent: View {
         return Button {
             guard tab != item else { return }
             MagpieHaptics.light()
-            withAnimation(.snappy(duration: 0.22)) {
+            withAnimation(.magpieSnappy(duration: 0.22)) {
                 tab = item
             }
         } label: {

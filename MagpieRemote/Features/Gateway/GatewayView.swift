@@ -4,8 +4,8 @@ import UIKit
 /// 网关调用密钥 (Caller Keys) 管理：1:1 对齐官方 Web / 客户端设计。
 /// 支持新建 Key、管理密钥名称与管理员权限、控制局域网客户端访问。
 struct GatewayView: View {
-    @Environment(AppModel.self) private var app
-    @State private var viewModel = GatewayViewModel()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var viewModel = GatewayViewModel()
     @State private var searchText = ""
     @State private var activeModal: ActiveModal?
     @State private var newKeyName = ""
@@ -134,7 +134,7 @@ struct GatewayView: View {
                             .font(.body.weight(.semibold))
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button {
                             if let client = app.client {
@@ -561,11 +561,11 @@ struct GatewayView: View {
                     Spacer()
                     Button {
                         UIPasteboard.general.string = connectSnippet
-                        withAnimation(.snappy(duration: 0.25)) { isCopiedSnippet = true }
+                        withAnimation(.magpieSnappy(duration: 0.25)) { isCopiedSnippet = true }
                         MagpieHaptics.success()
                         Task {
                             try? await Task.sleep(nanoseconds: 1_800_000_000)
-                            withAnimation(.snappy(duration: 0.25)) { isCopiedSnippet = false }
+                            withAnimation(.magpieSnappy(duration: 0.25)) { isCopiedSnippet = false }
                         }
                     } label: {
                         Label(
@@ -1004,10 +1004,10 @@ private struct GatewayLimitTarget: Identifiable {
 struct GatewayLimitEditorSheet: View {
     let keyID: String
     let initialSlot: Int
-    let viewModel: GatewayViewModel
+    @ObservedObject var viewModel: GatewayViewModel
     let models: [GatewayModelDTO]
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedSlot = 0
@@ -1964,8 +1964,8 @@ private struct GatewayModelIconBadge: View {
 // MARK: - 全部模型
 private struct GatewayModelsSheet: View {
     let models: [GatewayModelDTO]
-    @Bindable var viewModel: GatewayViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: GatewayViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
 

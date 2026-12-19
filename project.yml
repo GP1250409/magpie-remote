@@ -2,12 +2,12 @@ name: MagpieRemote
 options:
   bundleIdPrefix: app.magpie
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "16.0"
   createIntermediateGroups: true
   developmentLanguage: zh-Hans
 settings:
   base:
-    SWIFT_VERSION: "6.0"
+    SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.4.0"
     CURRENT_PROJECT_VERSION: "4"
     ENABLE_USER_SCRIPT_SANDBOXING: true

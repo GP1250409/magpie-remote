@@ -3,8 +3,8 @@ import SwiftUI
 // MARK: - context-mode（`/api/library/ctxmode`）
 
 struct LibraryCtxModeSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -236,8 +236,8 @@ struct LibraryCtxModeSection: View {
 // MARK: - omp 插件（`/api/library/omp`）
 
 struct LibraryOmpSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(PiRTKViewModel.self) private var viewModel
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var viewModel: PiRTKViewModel
 
     @State private var installTargetOmp: OmpHereDTO?
     @State private var installSource = ""

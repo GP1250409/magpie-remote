@@ -1,16 +1,15 @@
 import Foundation
-import Observation
+import Combine
 import SwiftUI
 import UIKit
 
-@Observable
 @MainActor
-final class ArtifactsViewModel {
-    var artifacts: [ArtifactDTO] = []
-    var agents: [String] = []
-    var isLoading = false
-    var isWorking = false
-    var errorMessage: String?
+final class ArtifactsViewModel: ObservableObject {
+    @Published var artifacts: [ArtifactDTO] = []
+    @Published var agents: [String] = []
+    @Published var isLoading = false
+    @Published var isWorking = false
+    @Published var errorMessage: String?
 
     func load(client: MagpieAPIClient) async {
         isLoading = true
@@ -85,9 +84,9 @@ final class ArtifactsViewModel {
 /// Library › 产物（Magpie Artifacts）：浏览、分享或删除 Agent 发布的可视化网页产物。
 struct ArtifactsSection: View {
     var searchText: String = ""
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
-    @State private var viewModel = ArtifactsViewModel()
+    @StateObject private var viewModel = ArtifactsViewModel()
     @State private var selectedArtifact: ArtifactDTO?
     @State private var pendingDelete: ArtifactDTO?
     @State private var copiedLinkNotice: String?

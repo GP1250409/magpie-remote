@@ -1,33 +1,32 @@
 import Foundation
-import Observation
+import Combine
 
-@Observable
 @MainActor
-final class ProvidersViewModel {
-    var providers: [ProviderDTO] = []
-    var presets: [PresetDTO] = []
+final class ProvidersViewModel: ObservableObject {
+    @Published var providers: [ProviderDTO] = []
+    @Published var presets: [PresetDTO] = []
     /// 插件提供的订阅（Add 面板的 plugin subs）。
-    var plugins: [PluginSubDTO] = []
+    @Published var plugins: [PluginSubDTO] = []
     /// 已下架但仍在启用的旧插件迁移提示。
-    var withdrawn: [WithdrawnPluginDTO] = []
+    @Published var withdrawn: [WithdrawnPluginDTO] = []
     /// 不再向新用户提供添加的内置插件预设 ID。
-    var noNew: [String] = []
+    @Published var noNew: [String] = []
     /// 可一键迁移到 agy-cli 的旧 Antigravity 账号列表。
-    var agyMove: [String] = []
-    var agyMoveBusy = false
-    var agyMoveError: String?
-    var agyMoveNotice: String?
+    @Published var agyMove: [String] = []
+    @Published var agyMoveBusy = false
+    @Published var agyMoveError: String?
+    @Published var agyMoveNotice: String?
     /// 最近一次切号返回的 agy 切换/等待状态（`provider.AgyPick`）。
-    var agyPickNotice: ProviderDTO.AgyPickDTO?
+    @Published var agyPickNotice: ProviderDTO.AgyPickDTO?
     /// 用户自定义 Provider 分组（#7230）。
-    var providerGroups: [ProviderGroupDTO] = []
-    var codexDaemon: String?
-    var codexApp: String?
-    var codexProjects = false
-    var isLoading = false
-    var errorMessage: String?
-    var testResult: String?
-    var isOperating = false
+    @Published var providerGroups: [ProviderGroupDTO] = []
+    @Published var codexDaemon: String?
+    @Published var codexApp: String?
+    @Published var codexProjects = false
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    @Published var testResult: String?
+    @Published var isOperating = false
 
     func load(client: MagpieAPIClient) async {
         isLoading = true

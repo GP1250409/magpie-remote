@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 // MARK: - Pi 扩展（`/api/library/pi`）
 /// `GET /api/library/pi`：每台 Pi 加载的扩展与包。
@@ -345,18 +345,17 @@ struct OmpPluginDTO: Codable, Sendable, Identifiable, Hashable {
 }
 
 // MARK: - ViewModel
-@Observable
 @MainActor
-final class PiRTKViewModel {
-    var piView: PiViewDTO?
-    var rtk: RTKViewDTO?
-    var bili: BiliViewDTO?
-    var ctxMode: CtxModeViewDTO?
-    var ompView: OmpPluginsViewDTO?
-    var browserState: LibraryBrowserStateDTO?
-    var isLoading = false
-    var isWorking = false
-    var errorMessage: String?
+final class PiRTKViewModel: ObservableObject {
+    @Published var piView: PiViewDTO?
+    @Published var rtk: RTKViewDTO?
+    @Published var bili: BiliViewDTO?
+    @Published var ctxMode: CtxModeViewDTO?
+    @Published var ompView: OmpPluginsViewDTO?
+    @Published var browserState: LibraryBrowserStateDTO?
+    @Published var isLoading = false
+    @Published var isWorking = false
+    @Published var errorMessage: String?
 
     // MARK: Pi
     func loadPi(client: MagpieAPIClient) async {

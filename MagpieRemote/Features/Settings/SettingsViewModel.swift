@@ -1,17 +1,16 @@
 import Foundation
-import Observation
+import Combine
 
-@Observable
 @MainActor
-final class SettingsViewModel {
-    var settings: SettingsDTO?
-    var updateStatus: UpdateStatusDTO?
-    var isLoading = false
-    var isSaving = false
-    var isCheckingUpdate = false
-    var isRestarting = false
-    var actionNotice: String?
-    var errorMessage: String?
+final class SettingsViewModel: ObservableObject {
+    @Published var settings: SettingsDTO?
+    @Published var updateStatus: UpdateStatusDTO?
+    @Published var isLoading = false
+    @Published var isSaving = false
+    @Published var isCheckingUpdate = false
+    @Published var isRestarting = false
+    @Published var actionNotice: String?
+    @Published var errorMessage: String?
 
     /// 缓存服务端最近一次 `/api/settings*` 原始 JSON，确保 `POST /api/settings` 合并写入不清空其他字段。
     private var rawSettingsJSON: Data?

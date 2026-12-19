@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
-@Observable
 @MainActor
-final class UsageViewModel {
+final class UsageViewModel: ObservableObject {
     enum UsageTab: String, CaseIterable, Identifiable {
         case overview
         case requests
@@ -31,35 +30,35 @@ final class UsageViewModel {
         }
     }
 
-    var usage: UsageDTO?
-    var quotas: [QuotaItemDTO] = []
-    var heatmap: UsageHeatmapDTO?
-    var ledger: UsageLedgerDTO?
-    var sessions: [SessionDTO] = []
-    var context: UsageContextDTO?
-    var tune: TuneStateDTO?
-    var archiveState: ArchiveStateDTO?
+    @Published var usage: UsageDTO?
+    @Published var quotas: [QuotaItemDTO] = []
+    @Published var heatmap: UsageHeatmapDTO?
+    @Published var ledger: UsageLedgerDTO?
+    @Published var sessions: [SessionDTO] = []
+    @Published var context: UsageContextDTO?
+    @Published var tune: TuneStateDTO?
+    @Published var archiveState: ArchiveStateDTO?
 
-    var period = "today"
-    var tab: UsageTab = .overview
-    var isLoading = false
-    var isLedgerLoading = false
-    var isHeatmapLoading = false
-    var isContextLoading = false
-    var isSessionsLoading = false
-    var errorMessage: String?
+    @Published var period = "today"
+    @Published var tab: UsageTab = .overview
+    @Published var isLoading = false
+    @Published var isLedgerLoading = false
+    @Published var isHeatmapLoading = false
+    @Published var isContextLoading = false
+    @Published var isSessionsLoading = false
+    @Published var errorMessage: String?
 
     // 请求筛选
-    var ledgerQuery = ""
-    var ledgerFailedOnly = false
-    var ledgerRetriedOnly = false
-    var ledgerProvider = ""
-    var ledgerAgent = ""
-    var ledgerPurpose = ""
-    var serverTimeZone = ""
-    var ledgerOffset = 0
-    var ledgerTotal = 0
-    var ledgerHasMore = false
+    @Published var ledgerQuery = ""
+    @Published var ledgerFailedOnly = false
+    @Published var ledgerRetriedOnly = false
+    @Published var ledgerProvider = ""
+    @Published var ledgerAgent = ""
+    @Published var ledgerPurpose = ""
+    @Published var serverTimeZone = ""
+    @Published var ledgerOffset = 0
+    @Published var ledgerTotal = 0
+    @Published var ledgerHasMore = false
 
     let pageSize = 50
 
@@ -240,8 +239,8 @@ final class UsageViewModel {
         }
     }
 
-    var isWarmingAll = false
-    var warmAllMessage: String?
+    @Published var isWarmingAll = false
+    @Published var warmAllMessage: String?
 
     /// 一键预热指定订阅类型（`"codex"` / `"claude"`）的所有待预热账号（`POST /api/warm-all`）。
     func warmAll(client: MagpieAPIClient, agents: [String]) async {
@@ -347,7 +346,7 @@ final class UsageViewModel {
         }
     }
 
-    var isRefreshingQuota = false
+    @Published var isRefreshingQuota = false
 
     /// 运行插件配额卡上的自定义操作（官方 `POST /api/usage/plugin-action`）。
     func runPluginAction(client: MagpieAPIClient, provider: String, user: String, id: String) async -> UsagePluginActionResponseDTO? {
@@ -451,10 +450,10 @@ final class UsageViewModel {
         }
     }
 
-    var isOperating = false
+    @Published var isOperating = false
 
     // MARK: - 实时流量（官方 `/api/usage/traffic`）
-    var trafficText = ""
+    @Published var trafficText = ""
     private var trafficTask: Task<Void, Never>?
     private var trafficSamples: [(at: Date, up: Int64, down: Int64)] = []
 

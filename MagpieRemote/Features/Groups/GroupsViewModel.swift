@@ -1,34 +1,33 @@
 import Foundation
-import Observation
+import Combine
 
-@Observable
 @MainActor
-final class GroupsViewModel {
-    var groups: [GroupDTO] = []
-    var models: [GroupModelRefDTO] = []
-    var pools: [GroupPoolDTO] = []
-    var deciders: [GroupModelRefDTO] = []
-    var drawers: [GroupModelRefDTO] = []
-    var skippable: [GroupSkippableDTO] = []
-    var templates: [GroupTemplateDTO] = []
-    var skip: [String] = []
-    var accounts: [String: [GroupAccountDTO]] = [:]
-    var gatewayKeys: [GroupGatewayKeyDTO] = []
-    var defaults = GroupDefaultsDTO()
-    var found = true
-    var ofOne = false
-    var jsRoutings: [JSRoutingDTO] = []
-    var links: [String: GroupShareMineDTO] = [:]
-    var fromLinks: [String: GroupShareFromDTO] = [:]
-    var savingsByGroup: [String: GroupSavingDTO] = [:]
-    var routingSaved: RoutingSavedDTO?
-    var savingsPeriod: String = "30d"
-    var groupTokens: GroupTokensResponseDTO?
-    var isLoading = false
-    var isOperating = false
-    var errorMessage: String?
-    var sharedText: String?
-    var importedNote: String?
+final class GroupsViewModel: ObservableObject {
+    @Published var groups: [GroupDTO] = []
+    @Published var models: [GroupModelRefDTO] = []
+    @Published var pools: [GroupPoolDTO] = []
+    @Published var deciders: [GroupModelRefDTO] = []
+    @Published var drawers: [GroupModelRefDTO] = []
+    @Published var skippable: [GroupSkippableDTO] = []
+    @Published var templates: [GroupTemplateDTO] = []
+    @Published var skip: [String] = []
+    @Published var accounts: [String: [GroupAccountDTO]] = [:]
+    @Published var gatewayKeys: [GroupGatewayKeyDTO] = []
+    @Published var defaults = GroupDefaultsDTO()
+    @Published var found = true
+    @Published var ofOne = false
+    @Published var jsRoutings: [JSRoutingDTO] = []
+    @Published var links: [String: GroupShareMineDTO] = [:]
+    @Published var fromLinks: [String: GroupShareFromDTO] = [:]
+    @Published var savingsByGroup: [String: GroupSavingDTO] = [:]
+    @Published var routingSaved: RoutingSavedDTO?
+    @Published var savingsPeriod: String = "30d"
+    @Published var groupTokens: GroupTokensResponseDTO?
+    @Published var isLoading = false
+    @Published var isOperating = false
+    @Published var errorMessage: String?
+    @Published var sharedText: String?
+    @Published var importedNote: String?
 
     func load(client: MagpieAPIClient) async {
         isLoading = true

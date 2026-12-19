@@ -4,8 +4,8 @@ import UIKit
 // MARK: - Library 环境变量主分区
 
 struct LibraryEnvSection: View {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     let searchText: String
 
     @State private var editingTarget: EnvEditTarget?
@@ -116,8 +116,8 @@ private struct LibraryEnvEmptyCard: View {
 }
 
 private struct LibraryEnvPresentationsModifier: ViewModifier {
-    @Environment(AppModel.self) private var app
-    var viewModel: LibraryViewModel
+    @EnvironmentObject private var app: AppModel
+    @ObservedObject var viewModel: LibraryViewModel
     @Binding var editingTarget: EnvEditTarget?
     @Binding var showingBulkImport: Bool
     @Binding var pendingDelete: LibraryEnvVarDTO?
@@ -222,9 +222,9 @@ struct EnvEditTarget: Identifiable {
 // MARK: - 单条环境变量行卡片（默认密文遮罩、单行点眼睛显隐、一键复制、生效 Agent 勾选、增删改）
 
 struct LibraryEnvVarRowCard: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let item: LibraryEnvVarDTO
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
     let onEdit: () -> Void
     let onDelete: () -> Void
 
@@ -337,7 +337,7 @@ struct LibraryEnvVarRowCard: View {
                         }
                     }
                 }
-                .scrollClipDisabled()
+                .magpieScrollClipDisabled()
             }
 
             if let problems = item.problems, !problems.isEmpty {
@@ -386,11 +386,11 @@ struct LibraryEnvVarRowCard: View {
 
     private func copyValue() {
         UIPasteboard.general.string = item.value
-        withAnimation(.snappy(duration: 0.2)) { isCopied = true }
+        withAnimation(.magpieSnappy(duration: 0.2)) { isCopied = true }
         MagpieHaptics.success()
         Task {
             try? await Task.sleep(for: .milliseconds(1500))
-            withAnimation(.snappy(duration: 0.2)) { isCopied = false }
+            withAnimation(.magpieSnappy(duration: 0.2)) { isCopied = false }
         }
     }
 
@@ -506,7 +506,7 @@ struct LibraryEnvEditorSheet: View {
                         .font(.system(.body, design: .monospaced))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.characters)
-                        .onChange(of: name) { _, newValue in
+                        .onChange(of: name) { newValue in
                             if existing == nil && value.isEmpty && newValue.contains("=") {
                                 let parsed = LibraryEnvValidator.parseEnvLines(newValue)
                                 if let first = parsed.first {
@@ -1105,8 +1105,8 @@ struct ProviderMaskedHeadersEditor: View {
             }
         }
         .onAppear { syncFromTextIfNeeded() }
-        .onChange(of: headersText) { _, _ in syncFromTextIfNeeded() }
-        .onChange(of: pairs) { _, _ in pushToText() }
+        .onChange(of: headersText) { _ in syncFromTextIfNeeded() }
+        .onChange(of: pairs) { _ in pushToText() }
     }
 
     private func syncFromTextIfNeeded() {

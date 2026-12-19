@@ -172,11 +172,11 @@ struct PluginDetailTarget: Identifiable {
 
 struct PluginDetailSheet: View {
     let target: PluginDetailTarget
-    var viewModel: PluginsViewModel
+    @ObservedObject var viewModel: PluginsViewModel
     let onOpenOptions: (PluginEntryDTO) -> Void
     let onRequestRemove: (PluginEntryDTO) -> Void
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -736,8 +736,8 @@ struct PluginDetailSheet: View {
 // MARK: - 运行环境、国内镜像与 Registry 设置 Sheet
 
 struct PluginRuntimeSettingsSheet: View {
-    var viewModel: PluginsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: PluginsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var registryDraft = ""
@@ -842,8 +842,8 @@ struct PluginRuntimeSettingsSheet: View {
 // MARK: - 手动安装插件 Sheet
 
 struct PluginManualInstallSheet: View {
-    var viewModel: PluginsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: PluginsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var specText = ""
@@ -898,8 +898,8 @@ struct PluginManualInstallSheet: View {
 
 struct PluginOptionsEditorSheet: View {
     let plugin: PluginEntryDTO
-    var viewModel: PluginsViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: PluginsViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var optionsText = ""

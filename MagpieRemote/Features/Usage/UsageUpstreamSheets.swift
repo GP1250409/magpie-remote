@@ -4,8 +4,8 @@ import Charts
 // MARK: - 1. 配额历史走势、每日签到触发与 Codex 额度重置 Sheet
 
 struct UsageQuotaHistorySheet: View {
-    var viewModel: UsageViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: UsageViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var days = 7
@@ -31,7 +31,7 @@ struct UsageQuotaHistorySheet: View {
                         Text(String(localized: "近 30 天")).tag(30)
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: days) { _, _ in
+                    .onChange(of: days) { _ in
                         Task { await reload() }
                     }
                 }
@@ -229,8 +229,8 @@ private struct QuotaHistorySeriesRow: View {
 // MARK: - 2. MCP 工具调用统计 Sheet（GET /api/usage/mcp）
 
 struct UsageMCPActivitySheet: View {
-    var viewModel: UsageViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: UsageViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var period = "7d"
@@ -261,7 +261,7 @@ struct UsageMCPActivitySheet: View {
                         Text(String(localized: "30 天")).tag("30d")
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: period) { _, _ in
+                    .onChange(of: period) { _ in
                         Task { await reload() }
                     }
                 }
@@ -322,9 +322,9 @@ struct UsageMCPActivitySheet: View {
 // MARK: - 3. 未定价模型快速定价 Sheet（POST /api/model-price）
 
 struct UsageUnpricedQuickPriceSheet: View {
-    var viewModel: UsageViewModel
+    @ObservedObject var viewModel: UsageViewModel
     var initialModel: String = ""
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var modelID = ""
@@ -538,8 +538,8 @@ struct UsageUnpricedQuickPriceSheet: View {
 // MARK: - 4. 已删除提供方用量归并 / 重命名 Sheet（GET /api/usage/deleted/into & POST /api/usage/deleted）
 
 struct UsageDeletedProvidersSheet: View {
-    var viewModel: UsageViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: UsageViewModel
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var targets: [UsageViewModel.DeletedMergeTargetDTO] = []
@@ -615,8 +615,8 @@ struct UsageDeletedProvidersSheet: View {
 
 struct UsageRequestContentSection: View {
     let row: UsageLedgerRowDTO
-    var viewModel: UsageViewModel
-    @Environment(AppModel.self) private var app
+    @ObservedObject var viewModel: UsageViewModel
+    @EnvironmentObject private var app: AppModel
 
     @State private var content: JSONValue?
     @State private var isLoading = false

@@ -202,9 +202,9 @@ struct LibShareMetaRequest: Encodable, Sendable {
 // MARK: - 1. 技能与 MCP 安全扫描 Sheet
 
 struct LibrarySecurityScanSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
     var initialTarget: (kind: String, name: String)? = nil
 
     @State private var skillSummaries: [String: SkillScanSummaryDTO] = [:]
@@ -344,7 +344,7 @@ struct LibrarySecurityScanSheet: View {
             .navigationTitle(String(localized: "技能与 MCP 安全扫描"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         Task { await runScan() }
                     } label: {
@@ -429,9 +429,9 @@ struct LibrarySecurityScanSheet: View {
 
 struct LibrarySkillFileViewerSheet: View {
     let skillName: String
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var currentFile: LibrarySkillFileDTO?
     @State private var selectedFileName = ""
@@ -494,7 +494,7 @@ struct LibrarySkillFileViewerSheet: View {
             .navigationTitle(currentFile?.file.isEmpty == false ? currentFile!.file : skillName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     if let text = currentFile?.text, !text.isEmpty {
                         Button {
                             UIPasteboard.general.string = text
@@ -530,9 +530,9 @@ struct LibrarySkillFileViewerSheet: View {
 
 struct LibraryMCPOAuthSheet: View {
     let serverName: String
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
 
@@ -700,9 +700,9 @@ struct LibraryMCPOAuthSheet: View {
 // MARK: - 4. billion-context 压缩与摘要模型设置 Sheet
 
 struct LibraryBiliSettingsSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     @State private var settings: BiliSettingsViewDTO?
     @State private var growthText = ""
@@ -860,9 +860,9 @@ struct LibraryBiliSettingsSheet: View {
 
 struct LibraryShareMarketSheet: View {
     var initialKind: String = "rules"
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var kind = "rules"
@@ -940,10 +940,10 @@ struct LibraryShareMarketSheet: View {
                     ProgressView(String(localized: "加载共享市场…"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if cards.isEmpty {
-                    ContentUnavailableView(
+                    MagpieEmptyState(
                         String(localized: "暂无共享内容"),
                         systemImage: "globe",
-                        description: Text(String(localized: "可换个关键词重试，或确认服务器允许访问共享市场。"))
+                        description: String(localized: "可换个关键词重试，或确认服务器允许访问共享市场。")
                     )
                     .frame(maxHeight: .infinity)
                 } else {
@@ -969,8 +969,8 @@ struct LibraryShareMarketSheet: View {
                 kind = initialKind
                 await load()
             }
-            .onChange(of: kind) { _, _ in Task { await load() } }
-            .onChange(of: sort) { _, _ in Task { await load() } }
+            .onChange(of: kind) { _ in Task { await load() } }
+            .onChange(of: sort) { _ in Task { await load() } }
             .sheet(item: $selectedPage) { page in
                 shareDetailSheet(page)
             }
@@ -1162,9 +1162,9 @@ struct LibraryShareMarketSheet: View {
 // MARK: - 5. 按项目查看与配置技能（`POST /api/library/projects/skills`）
 
 struct LibrarySkillsByProjectSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
     @State private var editingProject: LibraryProjectDTO?
 
@@ -1174,10 +1174,10 @@ struct LibrarySkillsByProjectSheet: View {
         NavigationStack {
             List {
                 if projects.isEmpty {
-                    ContentUnavailableView(
+                    MagpieEmptyState(
                         String(localized: "暂无项目"),
                         systemImage: "folder",
-                        description: Text(String(localized: "在服务端 Library 中添加项目目录后，可在此按项目配置技能。"))
+                        description: String(localized: "在服务端 Library 中添加项目目录后，可在此按项目配置技能。")
                     )
                 } else {
                     ForEach(projects) { project in
@@ -1253,9 +1253,9 @@ struct LibrarySkillsByProjectSheet: View {
 
 private struct LibraryProjectSkillsEditorSheet: View {
     let project: LibraryProjectDTO
-    var viewModel: LibraryViewModel
+    @ObservedObject var viewModel: LibraryViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedSkills: Set<String> = []

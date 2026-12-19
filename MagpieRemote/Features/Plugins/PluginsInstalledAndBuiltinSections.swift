@@ -3,9 +3,9 @@ import SwiftUI
 // MARK: - 已安装插件页（对齐官方 .pm-updates + .pm-list + .pm-foot）
 
 struct PluginsInstalledSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
-    var viewModel: PluginsViewModel
+    @ObservedObject var viewModel: PluginsViewModel
     let searchText: String
     @Binding var kindFilter: PluginKindFilter
     let onSelectDetail: (PluginDetailTarget) -> Void
@@ -121,7 +121,7 @@ struct PluginsInstalledSection: View {
                         let active = kindFilter == kind
                         Button {
                             MagpieHaptics.light()
-                            withAnimation(.snappy(duration: 0.2)) {
+                            withAnimation(.magpieSnappy(duration: 0.2)) {
                                 kindFilter = kind
                             }
                         } label: {
@@ -556,10 +556,10 @@ struct PluginsInstalledSection: View {
 // MARK: - 内置模块与插件页面（合二为一，减少碎片 Tab）
 
 struct PluginsBuiltinAndPagesSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
 
-    var viewModel: PluginsViewModel
+    @ObservedObject var viewModel: PluginsViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {

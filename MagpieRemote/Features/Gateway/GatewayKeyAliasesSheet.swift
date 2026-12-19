@@ -4,9 +4,9 @@ import SwiftUI
 /// 仅从该 Key 自身允许使用的模型列表挑选，并预填该 Key 已显式挑选的模型行。
 struct GatewayKeyAliasesSheet: View {
     let keyID: String
-    var viewModel: GatewayViewModel
+    @ObservedObject var viewModel: GatewayViewModel
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
     private struct AliasRow: Identifiable, Hashable {
@@ -82,7 +82,7 @@ struct GatewayKeyAliasesSheet: View {
                                         Text(m.displayName).tag(m.id)
                                     }
                                 }
-                                .onChange(of: row.target) { _, _ in
+                                .onChange(of: row.target) { _ in
                                     row.isSeed = false
                                 }
                             }
