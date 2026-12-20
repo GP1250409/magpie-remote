@@ -131,12 +131,12 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
             return numStr
         }
 
+        /// upstream `usage.QuotaWindow.Used` is already a 0–100 percentage
+        /// (server clamps it, e.g. planquota.go `min(100, …)`), same as the
+        /// web console's `quotaFill`: no 0–1 rescaling.
         var percentUsed: Double {
             guard let used else { return 0.0 }
-            if used <= 1.0 {
-                return used * 100.0
-            }
-            return min(used, 100.0)
+            return min(max(used, 0.0), 100.0)
         }
 
         var periodLabel: String? {
