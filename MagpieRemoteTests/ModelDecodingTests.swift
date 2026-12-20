@@ -149,6 +149,25 @@ final class ModelDecodingTests: XCTestCase {
         let quotas = try JSONDecoder().decode([QuotaItemDTO].self, from: quotaJson)
         XCTAssertEqual(quotas.count, 1)
         XCTAssertEqual(quotas[0].windows?.first?.percentUsed, 45.5)
+
+        // upstream sends used as a 0–100 percentage already: a low real usage
+        // (e.g. ZCode at 1%) must stay 1, not be rescaled to 100 (#percent-scale)
+        let lowQuotaJson = """
+        [
+          {
+            "provider": "zcode",
+            "name": "ZCode",
+            "windows": [
+              {"name": "30 days", "used": 1.0, "remaining": 99.0},
+              {"name": "MCP", "used": 0.7, "remaining": 99.3}
+            ]
+          }
+        ]
+        """.data(using: .utf8)!
+
+        let lowQuotas = try JSONDecoder().decode([QuotaItemDTO].self, from: lowQuotaJson)
+        XCTAssertEqual(lowQuotas[0].windows?.first?.percentUsed, 1.0)
+        XCTAssertEqual(lowQuotas[0].windows?.last?.percentUsed, 0.7)
     }
 
     func testDecodeSessions() throws {
