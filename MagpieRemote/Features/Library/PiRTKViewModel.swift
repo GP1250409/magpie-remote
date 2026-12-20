@@ -240,11 +240,12 @@ struct CtxModeViewDTO: Codable, Sendable, Hashable {
     var agents: [CtxModeAgentDTO]
     var restart: [String]?
     var backup: String?
+    var latest: String?
     var stats: CtxModeStatsDTO?
     var statsErr: String?
 
     enum CodingKeys: String, CodingKey {
-        case node, nodeMin, nodeOK, url, agents, restart, backup, stats, statsErr
+        case node, nodeMin, nodeOK, url, agents, restart, backup, latest, stats, statsErr
     }
 
     init(from decoder: Decoder) throws {
@@ -256,6 +257,7 @@ struct CtxModeViewDTO: Codable, Sendable, Hashable {
         self.agents = (try? c.decodeIfPresent([CtxModeAgentDTO].self, forKey: .agents)) ?? []
         self.restart = try? c.decodeIfPresent([String].self, forKey: .restart)
         self.backup = try? c.decodeIfPresent(String.self, forKey: .backup)
+        self.latest = try? c.decodeIfPresent(String.self, forKey: .latest)
         self.stats = try? c.decodeIfPresent(CtxModeStatsDTO.self, forKey: .stats)
         self.statsErr = try? c.decodeIfPresent(String.self, forKey: .statsErr)
     }

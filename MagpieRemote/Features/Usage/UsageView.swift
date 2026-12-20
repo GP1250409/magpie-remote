@@ -23,6 +23,7 @@ struct UsageView: View {
         case mcpUsage
         case quickPrice(String)
         case deletedProviders
+        case recap
 
         var id: String {
             switch self {
@@ -32,6 +33,7 @@ struct UsageView: View {
             case .mcpUsage: return "mcpUsage"
             case .quickPrice(let model): return "quickPrice:\(model)"
             case .deletedProviders: return "deletedProviders"
+            case .recap: return "recap"
             }
         }
     }
@@ -151,6 +153,12 @@ struct UsageView: View {
                             activeSheet = .quickPrice("")
                         } label: {
                             Label(String(localized: "未定价模型快速定价…"), systemImage: "dollarsign.circle")
+                        }
+
+                        Button {
+                            activeSheet = .recap
+                        } label: {
+                            Label(String(localized: "年度回顾…"), systemImage: "calendar.badge.clock")
                         }
 
                         Button {
@@ -310,6 +318,8 @@ struct UsageView: View {
                     UsageUnpricedQuickPriceSheet(viewModel: viewModel, initialModel: model)
                 case .deletedProviders:
                     UsageDeletedProvidersSheet(viewModel: viewModel)
+                case .recap:
+                    UsageRecapSheet(viewModel: viewModel)
                 case .quotaOrder:
                     MagpieOrderSheet(
                         title: String(localized: "订阅额度顺序"),
@@ -474,9 +484,31 @@ struct UsageView: View {
     @ViewBuilder
     private var overviewSection: some View {
         if let usage = viewModel.usage {
+            // 统计范围切换（仅经由 magpie vs 包含本地会话）
+            Toggle(
+                String(localized: "包含本地 Agent 会话"),
+                isOn: Binding(
+                    get: { viewModel.viaAll },
+                    set: { on in
+                        viewModel.viaAll = on
+                        if let client = app.client {
+                            Task { await viewModel.load(client: client, resetLedger: false) }
+                        }
+                    }
+                )
+            )
+            .font(.subheadline)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .magpieCard()
+
             // 1. 订阅配额卡片优先展示 (Web Allowances 官方最前列！)
             if !viewModel.quotas.isEmpty {
                 quotasSection
+            }
+
+            if !viewModel.spendCaps.isEmpty {
+                UsageSpendCapsCard(cards: viewModel.spendCaps, currency: app.currency)
             }
 
             // 2. 4大核心指标看板
@@ -1805,10 +1837,21 @@ struct UsageView: View {
                     MagpieIconView(icon: row.icon ?? row.agent, name: row.displayAgent, size: 24, cornerRadius: 6)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(row.model ?? String(localized: "未知模型"))
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
-                            .foregroundStyle(MagpieTheme.textPrimary)
-                            .lineLimit(1)
+                        HStack(spacing: 4) {
+                            Text(row.model ?? String(localized: "未知模型"))
+                                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                .foregroundStyle(MagpieTheme.textPrimary)
+                                .lineLimit(1)
+                            if row.fastBoltCount > 0 {
+                                HStack(spacing: 1) {
+                                    ForEach(0..<row.fastBoltCount, id: \.self) { _ in
+                                        Image(systemName: "bolt.fill")
+                                            .font(.system(size: 9, weight: .bold))
+                                            .foregroundStyle(MagpieTheme.amber)
+                                    }
+                                }
+                            }
+                        }
                         if let wire = row.wire, !wire.isEmpty, wire != row.model {
                             Text("→ \(wire)")
                                 .font(.system(size: 9.5, design: .monospaced))
@@ -2452,6 +2495,18 @@ private struct UsageRequestDetailSheet: View {
                         info(String(localized: "耗时"), row.millis.map { RoutingFormat.latency($0) })
                         info(String(localized: "时间"), MagpieDateFormat.fullLocalTimestamp(row.time))
                         info(String(localized: "来源"), MagpieQuotaFormat.localizedLedgerSource(row.source))
+                        if let upstream = row.upstreamStatus, upstream > 0, upstream != row.status {
+                            info(String(localized: "上游状态码"), "HTTP \(upstream)")
+                        }
+                        if let effort = row.askedEffort, !effort.isEmpty {
+                            info(String(localized: "请求推理档"), effort)
+                        }
+                        if let reqType = row.requestType, !reqType.isEmpty {
+                            info(String(localized: "请求类型"), reqType)
+                        }
+                        if row.usageUnknown == true {
+                            info(String(localized: "用量回报"), String(localized: "上游未返回 Token 用量"))
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .magpieCard()

@@ -11,6 +11,7 @@ enum PluginKindFilter: String, CaseIterable, Identifiable, Hashable {
     case agent
     case tools
     case page
+    case privacy
 
     var id: String { rawValue }
 
@@ -22,6 +23,7 @@ enum PluginKindFilter: String, CaseIterable, Identifiable, Hashable {
         case .agent: return String(localized: "智能体")
         case .tools: return String(localized: "工具")
         case .page: return String(localized: "页面")
+        case .privacy: return String(localized: "隐私模型")
         }
     }
 
@@ -33,6 +35,7 @@ enum PluginKindFilter: String, CaseIterable, Identifiable, Hashable {
         case .agent: return "terminal"
         case .tools: return "wrench.and.screwdriver"
         case .page: return "rectangle.on.rectangle"
+        case .privacy: return "shield.lefthalf.filled"
         }
     }
 
@@ -45,6 +48,7 @@ enum PluginKindFilter: String, CaseIterable, Identifiable, Hashable {
         case .agent: return MagpieTheme.amber
         case .tools: return MagpieTheme.purple
         case .page: return MagpieTheme.textSecondary
+        case .privacy: return MagpieTheme.green
         }
     }
 
@@ -54,11 +58,13 @@ enum PluginKindFilter: String, CaseIterable, Identifiable, Hashable {
         case "agent": return .agent
         case "tools": return .tools
         case "page": return .page
+        case "privacy": return .privacy
         default: return .provider
         }
     }
 
     static func of(_ entry: PluginEntryDTO) -> PluginKindFilter {
+        if entry.isPrivacy == true { return .privacy }
         if entry.isMiddleware == true { return .middleware }
         if entry.isAgent == true { return .agent }
         if entry.isPage == true { return .page }
@@ -712,5 +718,18 @@ final class PluginsViewModel: ObservableObject {
                 || ($0.packageName?.lowercased().contains(q) ?? false)
                 || ($0.providers ?? []).joined(separator: " ").lowercased().contains(q)
         }
+    }
+
+    /// 扫描已安装插件安全风险摘要或指定插件报告（`GET /api/plugins/scan`）。
+    func scanPluginsSummary(client: MagpieAPIClient) async -> [String: PluginScanSummaryDTO] {
+        (try? await client.send(.get("/api/plugins/scan"), as: [String: PluginScanSummaryDTO].self, timeout: 60)) ?? [:]
+    }
+
+    func scanPlugin(client: MagpieAPIClient, spec: String) async -> SkillScanReportDTO? {
+        try? await client.send(
+            .get("/api/plugins/scan", query: [URLQueryItem(name: "spec", value: spec)]),
+            as: SkillScanReportDTO.self,
+            timeout: 30
+        )
     }
 }

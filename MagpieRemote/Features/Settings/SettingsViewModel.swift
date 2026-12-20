@@ -1188,6 +1188,133 @@ final class SettingsViewModel: ObservableObject {
         let res = try? await client.send(Endpoint.post("/api/davsync/setup-text"), as: Res.self)
         return res?.text
     }
+
+    // MARK: - v0.1.6236 → v0.1.6760 新增设置与诊断接口
+
+    /// 供设置弹窗保存成功后回刷 `AppModel.settings`。
+    @discardableResult
+    func load(client: MagpieAPIClient, returnSettings: Bool) async -> SettingsDTO? {
+        await load(client: client)
+        return returnSettings ? settings : nil
+    }
+
+    /// 以字典补丁安全更新 `/api/settings`（沿用 `rawSettingsJSON` 避免清空未编辑字段）。
+    func updatePatch(client: MagpieAPIClient, patch: [String: Any]) async {
+        isSaving = true
+        errorMessage = nil
+        defer { isSaving = false }
+        do {
+            var base: [String: Any] = [:]
+            if let rawSettingsJSON,
+               let obj = try? JSONSerialization.jsonObject(with: rawSettingsJSON) as? [String: Any] {
+                base = obj
+            }
+            for (k, v) in patch {
+                if v is NSNull {
+                    base.removeValue(forKey: k)
+                } else {
+                    base[k] = v
+                }
+            }
+            let body = try JSONSerialization.data(withJSONObject: base)
+            let data = try await client.sendData(Endpoint(path: "/api/settings", method: .post, body: body))
+            try applySettingsResponse(data)
+            MagpieHaptics.success()
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    func setTunnels(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/tunnels", body: Body(on: on))
+    }
+
+    func setLocalKey(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/localkey", body: Body(on: on))
+    }
+
+    func setClaudeCodeDownload(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/claude-code-download", body: Body(on: on))
+    }
+
+    func removeClaudeCode(client: MagpieAPIClient) async -> Bool {
+        isSaving = true
+        errorMessage = nil
+        defer { isSaving = false }
+        do {
+            let data = try await client.sendData(Endpoint.post("/api/claude-code/remove"))
+            try applySettingsResponse(data)
+            MagpieHaptics.success()
+            return true
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return false
+        }
+    }
+
+    func setClaudeWarmAt(client: MagpieAPIClient, user: String, at: String) async -> Bool {
+        struct Body: Encodable { let user: String; let at: String; let zone: String }
+        return await postSettingsEndpoint(
+            client: client,
+            path: "/api/settings/claude-warm-at",
+            body: Body(user: user, at: at, zone: TimeZone.current.identifier)
+        )
+    }
+
+    func setCheckinAll(client: MagpieAPIClient, by: String, off: Bool, skip: [String]? = nil) async -> Bool {
+        struct Body: Encodable { let by: String; let off: Bool; let skip: [String]? }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/checkin-all", body: Body(by: by, off: off, skip: skip))
+    }
+
+    func setNameLinks(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/name-links", body: Body(on: on))
+    }
+
+    func setCodexImages(client: MagpieAPIClient, model: String) async -> Bool {
+        struct Body: Encodable { let model: String }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/codex-images", body: Body(model: model))
+    }
+
+    func loadImageReader(client: MagpieAPIClient) async -> ImageReaderStateDTO? {
+        do {
+            return try await client.send(.get("/api/image-reader"), as: ImageReaderStateDTO.self)
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
+
+    func postImageReader(client: MagpieAPIClient, action: String, model: String = "") async -> ImageReaderStateDTO? {
+        isSaving = true
+        errorMessage = nil
+        defer { isSaving = false }
+        struct Body: Encodable { let `do`: String; let model: String }
+        do {
+            let res = try await client.send(
+                try Endpoint.post("/api/image-reader", body: Body(do: action, model: model)),
+                as: ImageReaderStateDTO.self,
+                timeout: 60
+            )
+            MagpieHaptics.light()
+            return res
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
+
+    func loadRamUsage(client: MagpieAPIClient) async -> RamUsageDTO? {
+        do {
+            return try await client.send(.get("/api/ram"), as: RamUsageDTO.self, timeout: 30)
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
 }
 
 /// 类型擦除的 Encodable 辅助结构

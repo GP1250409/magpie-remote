@@ -15,6 +15,7 @@ struct AgentsView: View {
     @State private var renameProfileText = ""
     @State private var showingAgentOrder = false
     @State private var showingCLIManager = false
+    @State private var showingRemoteAgents = false
     @State private var showingAddClaudeFolder = false
     @State private var showingServers = false
     @State private var navPath = NavigationPath()
@@ -186,6 +187,11 @@ struct AgentsView: View {
                             Label(String(localized: "CLI 版本与安装…"), systemImage: "terminal.fill")
                         }
                         Button {
+                            showingRemoteAgents = true
+                        } label: {
+                            Label(String(localized: "其他电脑上的 Agent…"), systemImage: "desktopcomputer")
+                        }
+                        Button {
                             if let client = app.client {
                                 Task { await viewModel.loadDrifts(client: client) }
                             }
@@ -255,6 +261,9 @@ struct AgentsView: View {
             }
             .sheet(isPresented: $showingCLIManager) {
                 AgentCLIManagerSheet(viewModel: viewModel)
+            }
+            .sheet(isPresented: $showingRemoteAgents) {
+                RemoteAgentsSheet(viewModel: viewModel)
             }
             .sheet(isPresented: $showingAddClaudeFolder) {
                 ClaudeFolderAddSheet(viewModel: viewModel)

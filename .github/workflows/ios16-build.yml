@@ -51,7 +51,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION="0.4.0-ios16" \
+            MARKETING_VERSION="0.5.0-ios16" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             2>&1 | tee build.log
           STATUS=${PIPESTATUS[0]}

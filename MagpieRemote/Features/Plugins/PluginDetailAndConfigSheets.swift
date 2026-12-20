@@ -642,6 +642,39 @@ struct PluginDetailSheet: View {
                 .background(MagpieTheme.redSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
+            if entry.risk == true {
+                HStack(alignment: .top, spacing: 7) {
+                    Image(systemName: "exclamationmark.octagon.fill")
+                        .font(.caption2)
+                        .foregroundStyle(MagpieTheme.red)
+                        .padding(.top, 2)
+                    Text(
+                        entry.riskNote?.isEmpty == false
+                            ? entry.riskNote!
+                            : String(localized: "该插件已声明存在封号风险，登录或使用前请仔细评估。")
+                    )
+                    .font(.caption)
+                    .foregroundStyle(MagpieTheme.red)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MagpieTheme.redSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
+            if let idle = entry.idle, idle.days ?? 0 > 0 {
+                HStack(spacing: 7) {
+                    Image(systemName: "clock.badge.exclamationmark")
+                        .font(.caption2)
+                        .foregroundStyle(MagpieTheme.amber)
+                    Text(String(localized: "已超过 \(idle.days ?? 30) 天未使用，可在不需要时停用或卸载。"))
+                        .font(.caption)
+                        .foregroundStyle(MagpieTheme.amber)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MagpieTheme.amberSoft.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
             if let clashes = entry.clashes, !clashes.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(clashes) { clash in

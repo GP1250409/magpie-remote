@@ -456,4 +456,38 @@ final class GroupsViewModel: ObservableObject {
     func group(id: String) -> GroupDTO? {
         groups.first { $0.id == id }
     }
+
+    /// 校验路由组模型匹配正则，并返回匹配到的模型与拼写纠错建议（`POST /api/groups/patterns`）。
+    func checkPatterns(
+        client: MagpieAPIClient,
+        patterns: [String],
+        provider: String = ""
+    ) async -> [GroupPatternCheckDTO] {
+        struct Body: Encodable {
+            let patterns: [String]
+            let provider: String
+        }
+        do {
+            return try await client.send(
+                .post("/api/groups/patterns", body: Body(patterns: patterns, provider: provider)),
+                as: [GroupPatternCheckDTO].self
+            )
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return []
+        }
+    }
+
+    /// 开关路由页名称点击跳转链接（`POST /api/settings/name-links`）。
+    func setNameLinks(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        do {
+            _ = try await client.sendData(try Endpoint.post("/api/settings/name-links", body: Body(on: on)))
+            MagpieHaptics.light()
+            return true
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return false
+        }
+    }
 }

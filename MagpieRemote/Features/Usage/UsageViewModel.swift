@@ -32,6 +32,7 @@ final class UsageViewModel: ObservableObject {
 
     @Published var usage: UsageDTO?
     @Published var quotas: [QuotaItemDTO] = []
+    @Published var spendCaps: [SpendCapCardDTO] = []
     @Published var heatmap: UsageHeatmapDTO?
     @Published var ledger: UsageLedgerDTO?
     @Published var sessions: [SessionDTO] = []
@@ -41,6 +42,8 @@ final class UsageViewModel: ObservableObject {
 
     @Published var period = "today"
     @Published var tab: UsageTab = .overview
+    /// 概览统计是否包含本地 Agent 会话调用（`via=all`），关闭表示仅统计经由 magpie 网关。
+    @Published var viaAll = true
     @Published var isLoading = false
     @Published var isLedgerLoading = false
     @Published var isHeatmapLoading = false
@@ -71,11 +74,15 @@ final class UsageViewModel: ObservableObject {
         errorMessage = nil
         defer { isLoading = false }
         do {
+            var usageQuery = [
+                URLQueryItem(name: "period", value: period),
+                URLQueryItem(name: "tz", value: effectiveTimeZone)
+            ]
+            if viaAll {
+                usageQuery.append(URLQueryItem(name: "via", value: "all"))
+            }
             let usage: UsageDTO = try await client.send(
-                .get("/api/usage", query: [
-                    URLQueryItem(name: "period", value: period),
-                    URLQueryItem(name: "tz", value: effectiveTimeZone)
-                ]),
+                .get("/api/usage", query: usageQuery),
                 as: UsageDTO.self,
                 timeout: 60
             )
@@ -88,8 +95,31 @@ final class UsageViewModel: ObservableObject {
         } catch {
             // 配额失败不覆盖主统计
         }
+        await loadSpendCaps(client: client)
         if resetLedger {
             await loadLedger(client: client, reset: true)
+        }
+    }
+
+    func loadSpendCaps(client: MagpieAPIClient) async {
+        if let cards = try? await client.send(.get("/api/usage/spendcaps"), as: [SpendCapCardDTO].self, timeout: 30) {
+            spendCaps = cards
+        }
+    }
+
+    func loadRecap(client: MagpieAPIClient, year: Int) async -> UsageRecapDTO? {
+        do {
+            return try await client.send(
+                .get("/api/usage/recap", query: [
+                    URLQueryItem(name: "year", value: "\(year)"),
+                    URLQueryItem(name: "tz", value: effectiveTimeZone)
+                ]),
+                as: UsageRecapDTO.self,
+                timeout: 60
+            )
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
         }
     }
 

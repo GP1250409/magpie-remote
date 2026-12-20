@@ -71,6 +71,7 @@ final class GatewayViewModel: ObservableObject {
     @Published var callDetail: GatewayCallDetailDTO?
     @Published var gatewayFixNotice: String?
     @Published var gatewayMode: String = ""
+    @Published var usageHidden = false
     @Published var isLoading = false
     @Published var isOperating = false
     @Published var isUpdatingAgentsOff = false
@@ -82,6 +83,9 @@ final class GatewayViewModel: ObservableObject {
         do {
             let res = try await client.send(.get("/api/caller-keys"), as: GatewayKeysResponseDTO.self)
             self.keys = res.keys
+            if let hidden = res.usageHidden {
+                self.usageHidden = hidden
+            }
         } catch {
             errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }
@@ -595,7 +599,7 @@ final class GatewayViewModel: ObservableObject {
 
     /// 按目标顺序通过官方 `POST /api/caller-keys/move-key` 持久化网关密钥列表排序。
     func reorderKeys(client: MagpieAPIClient, orderedIDs: [String]) async -> Bool {
-        let plan = GatewayKeyOrderPlanner.moves(from: keys.map(\.id), to: orderedIDs)
+            let plan = GatewayKeyOrderPlanner.moves(from: keys.map(\.id), to: orderedIDs)
         guard !plan.isEmpty else { return true }
         isOperating = true
         errorMessage = nil
@@ -618,6 +622,22 @@ final class GatewayViewModel: ObservableObject {
             errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
             await load(client: client)
             return false
+        }
+    }
+
+    /// 切换网关密钥列表页是否隐藏每个 Key 的用量统计行（`POST /api/settings/gateway-key-usage`）。
+    func setUsageHidden(client: MagpieAPIClient, hidden: Bool) async {
+        struct Body: Encodable { let hidden: Bool }
+        struct Res: Decodable { let usageHidden: Bool? }
+        do {
+            let res: Res = try await client.send(
+                .post("/api/settings/gateway-key-usage", body: Body(hidden: hidden)),
+                as: Res.self
+            )
+            self.usageHidden = res.usageHidden ?? hidden
+            MagpieHaptics.light()
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }
     }
 }

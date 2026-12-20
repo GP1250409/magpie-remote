@@ -1334,6 +1334,38 @@ final class ProvidersViewModel: ObservableObject {
             return nil
         }
     }
+
+    /// 读取提供商下各订阅账号近 7 天实际应答模型与速度统计（`POST /api/served/stats`）。
+    func loadServedStats(client: MagpieAPIClient, providerID: String) async -> ServedStatsResponseDTO? {
+        struct Body: Encodable { let provider: String }
+        do {
+            return try await client.send(
+                .post("/api/served/stats", body: Body(provider: providerID)),
+                as: ServedStatsResponseDTO.self,
+                timeout: 30
+            )
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
+
+    /// 主动探测指定模型在各订阅账号上实际应答的模型与速度（`POST /api/served/check`）。
+    func checkServed(client: MagpieAPIClient, providerID: String, model: String) async -> ServedCheckResponseDTO? {
+        struct Body: Encodable { let provider: String; let model: String }
+        do {
+            let res = try await client.send(
+                .post("/api/served/check", body: Body(provider: providerID, model: model)),
+                as: ServedCheckResponseDTO.self,
+                timeout: 90
+            )
+            MagpieHaptics.success()
+            return res
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
 }
 
 /// 将上游 `AgyPick` / `AgyWait` 状态转换为用户可读提示（对应 `switchticks.js`）。

@@ -10,15 +10,21 @@ struct SessionsManageDTO: Codable, Sendable {
     var trashDir: String?
     var home: String?
     var recording: Bool?
+    var keepDays: Int?
+    var keepMB: Int?
     var recorded: Bool?
     var reads: SessionReadsDTO?
     var terminal: Bool?
+    /// 分页总数与是否仍有更多（默认 500 条起按需加载）。
+    var total: Int?
+    var more: Bool?
 }
 
 struct SessionManageAgentDTO: Codable, Sendable, Hashable, Identifiable {
     var agent: String?
     var count: Int?
     var deletable: Bool?
+    var permanent: Bool?
     var name: String?
     var icon: String?
 
@@ -37,10 +43,11 @@ struct SessionManageItemDTO: Codable, Sendable, Hashable, Identifiable {
     var messages: Int?
     var files: Int?
     var deletable: Bool?
+    var permanent: Bool?
     var via: String?
 
     enum CodingKeys: String, CodingKey {
-        case agent, id, cwd, title, start, last, size, messages, files, deletable, via
+        case agent, id, cwd, title, start, last, size, messages, files, deletable, permanent, via
     }
 
     init(from decoder: Decoder) throws {
@@ -64,6 +71,7 @@ struct SessionManageItemDTO: Codable, Sendable, Hashable, Identifiable {
         self.messages = try? c.decodeIfPresent(Int.self, forKey: .messages)
         self.files = try? c.decodeIfPresent(Int.self, forKey: .files)
         self.deletable = try? c.decodeIfPresent(Bool.self, forKey: .deletable)
+        self.permanent = try? c.decodeIfPresent(Bool.self, forKey: .permanent)
         self.via = try? c.decodeIfPresent(String.self, forKey: .via)
     }
 

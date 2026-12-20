@@ -17,9 +17,11 @@ struct GatewayKeyDTO: Codable, Sendable, Identifiable, Hashable {
     var quotas: Bool?
     var issues: Bool?
     var maxConcurrency: Int?
+    var noQueue: Bool?
     var serviceTier: String?
     var redact: String?
     var memory: Bool?
+    var library: String?
     var routing: String?
     var expires: String?
     var limit: GatewayLimitDTO?
@@ -216,14 +218,16 @@ struct GatewayKeysResponseDTO: Codable, Sendable {
     var keys: [GatewayKeyDTO]
     var secret: String?
     var accountNames: [String: String]?
+    var usageHidden: Bool?
 
-    enum CodingKeys: String, CodingKey { case keys, secret, accountNames }
+    enum CodingKeys: String, CodingKey { case keys, secret, accountNames, usageHidden }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.keys = (try? c.decode([GatewayKeyDTO].self, forKey: .keys)) ?? []
         self.secret = try? c.decodeIfPresent(String.self, forKey: .secret)
         self.accountNames = try? c.decodeIfPresent([String: String].self, forKey: .accountNames)
+        self.usageHidden = try? c.decodeIfPresent(Bool.self, forKey: .usageHidden)
     }
 }
 

@@ -122,6 +122,52 @@ enum WhatsNewCatalog {
     static func allReleases() -> [WhatsNewRelease] {
         [
             WhatsNewRelease(
+                version: "0.5.0",
+                releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.5.0")!,
+                features: [
+                    WhatsNewFeature(
+                        id: "0.5.0-privacy-ocr-security",
+                        symbolName: "shield.checkered",
+                        accentColor: .green,
+                        title: String(localized: "隐私与安全升级、本地 OCR 与插件扫描"),
+                        summary: String(localized: "同步上游「隐私与安全」分区：支持图片文字脱敏、PP-OCR 本地阅读器管理、无法读取时拦截、插件与技能安全检查开关，以及脱敏词表/白名单导出。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.5.0-usage-recap-spendcaps",
+                        symbolName: "calendar.badge.clock",
+                        accentColor: .indigo,
+                        title: String(localized: "年度回顾、花费上限卡片与 Fast 闪电标"),
+                        summary: String(localized: "新增年度用量回顾（Recap）与 API Key/提供商花费上限进度卡；概览支持切换包含本地 Agent 会话（via=all），请求账本展示 Fast/Ultrafast 加速标记与上游状态码明细。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.5.0-providers-served-retry",
+                        symbolName: "checkmark.seal.fill",
+                        accentColor: .teal,
+                        title: String(localized: "账号实际应答检测与精细重试控制"),
+                        summary: String(localized: "支持订阅账号实际返回模型统计与主动探测（served/check），新增超出并发不排队、图片长边上限、限流休眠上限、禁用原地重试、重试状态码与流式保活等待配置。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.5.0-agents-sessions-gateway",
+                        symbolName: "desktopcomputer",
+                        accentColor: .orange,
+                        title: String(localized: "远程 Agent 视图、会话分页与网关开关"),
+                        summary: String(localized: "新增「其他电脑上的 Agent」上报设备与 CLI 实时更新状态；会话管理支持分页加载与仅搜用户输入；网关密钥支持隐藏用量行并展示 LIBRARY 与 NO QUEUE 标记。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.5.0-i18n-ram-icons",
+                        symbolName: "globe",
+                        accentColor: .purple,
+                        title: String(localized: "六语本地化、内存诊断与新品牌图标"),
+                        summary: String(localized: "新增德语（Deutsch）全量界面本地化，服务端语言选择支持韩语与德语；关于页新增服务端内存占用明细（/api/ram），并补齐 deeptutor-color 与 nextai-translator 矢量图标。"),
+                        platform: .all
+                    ),
+                ]
+            ),
+            WhatsNewRelease(
                 version: "0.4.0",
                 releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.4.0")!,
                 features: [

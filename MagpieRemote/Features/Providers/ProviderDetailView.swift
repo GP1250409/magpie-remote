@@ -63,6 +63,14 @@ struct ProviderDetailView: View {
     @State private var maxConcurrencyDraft = 0
     @State private var queueLimitDraft = 0
     @State private var queueWaitDraft = 0
+    @State private var noQueueDraft = false
+    @State private var imageSideDraft = 0
+    @State private var limitRestCapDraft = 0
+    @State private var retryInPlaceOffDraft = false
+    @State private var retryCountDraft = ""
+    @State private var retryCodesDraft = ""
+    @State private var passCodesDraft = ""
+    @State private var showingServedCheck = false
     @State private var maxRPMDraft = 0
     @State private var selectedModels: Set<String> = []
     @State private var isKeyVisible = false
@@ -264,6 +272,13 @@ struct ProviderDetailView: View {
                         } label: {
                             Label(String(localized: "测试连通性"), systemImage: "bolt.fill")
                         }
+                        if provider.servedCheck == true || provider.isSubscription {
+                            Button {
+                                showingServedCheck = true
+                            } label: {
+                                Label(String(localized: "账号实际模型检测…"), systemImage: "checkmark.seal")
+                            }
+                        }
                         Button {
                             copyIDDraft = provider.id + "-copy"
                             showingCopy = true
@@ -330,6 +345,11 @@ struct ProviderDetailView: View {
             }
         } message: {
             Text(String(localized: "复制端点、路由与并发设置；Key 需要在新 Provider 里重新填写。"))
+        }
+        .sheet(isPresented: $showingServedCheck) {
+            if let provider {
+                ProviderServedCheckSheet(viewModel: activeVM, provider: provider)
+            }
         }
         .sheet(isPresented: $showingAddKey) {
             if let provider {
@@ -2485,6 +2505,50 @@ struct ProviderDetailView: View {
 
                 rowDivider
 
+                toggleRow(
+                    String(localized: "超出并发不排队"),
+                    subtitle: String(localized: "满负荷时直接切换至备用节点或拒绝"),
+                    icon: "bolt.slash.fill",
+                    tint: MagpieTheme.amber,
+                    isOn: $noQueueDraft
+                )
+
+                rowDivider
+
+                stepperRow(
+                    String(localized: "图片长边上限（px）"),
+                    subtitle: String(localized: "请求图片自动缩放的长边像素，0 为不限制"),
+                    icon: "photo.artframe",
+                    tint: MagpieTheme.cyan,
+                    value: $imageSideDraft,
+                    range: 0...8192,
+                    step: 256
+                )
+
+                rowDivider
+
+                stepperRow(
+                    String(localized: "限流最长休眠（秒）"),
+                    subtitle: String(localized: "覆盖服务端 Retry-After 的上限，0 为默认"),
+                    icon: "timer",
+                    tint: MagpieTheme.purple,
+                    value: $limitRestCapDraft,
+                    range: 0...3600,
+                    step: 15
+                )
+
+                rowDivider
+
+                toggleRow(
+                    String(localized: "禁用原地重试"),
+                    subtitle: String(localized: "失败后直接切换下一个节点，不在当前节点重试"),
+                    icon: "arrow.uturn.backward.circle",
+                    tint: MagpieTheme.red,
+                    isOn: $retryInPlaceOffDraft
+                )
+
+                rowDivider
+
                 stepperRow(
                     String(localized: "队列长度"),
                     subtitle: String(localized: "等待中的请求上限，0 为不限"),
@@ -3072,6 +3136,13 @@ struct ProviderDetailView: View {
         maxConcurrencyDraft = p.maxConcurrency ?? 0
         queueLimitDraft = p.queueLimit ?? 0
         queueWaitDraft = p.queueWait ?? 0
+        noQueueDraft = p.noQueue ?? false
+        imageSideDraft = p.imageSide ?? 0
+        limitRestCapDraft = p.limitRestCap ?? 0
+        retryInPlaceOffDraft = p.retryInPlaceOff ?? false
+        retryCountDraft = p.retryCount.map(String.init) ?? ""
+        retryCodesDraft = p.retryCodes ?? ""
+        passCodesDraft = p.passCodes ?? ""
         maxRPMDraft = p.maxRPM ?? 0
 
         unlistedDraft = p.unlisted ?? false
@@ -3285,6 +3356,8 @@ struct ProviderDetailView: View {
             maxConcurrency: maxConcurrencyDraft,
             queueLimit: queueLimitDraft,
             queueWait: queueWaitDraft,
+            noQueue: noQueueDraft,
+            imageSide: imageSideDraft,
             maxRPM: maxRPMDraft,
             priceRate: priceRateDraft > 0 ? priceRateDraft : 0,
             topUpRate: topUpRateDraft > 0 ? topUpRateDraft : nil,
@@ -3302,6 +3375,11 @@ struct ProviderDetailView: View {
             http1: http1Draft,
             socket: socketDraft,
             limitRestOff: limitRestOffDraft,
+            limitRestCap: limitRestCapDraft,
+            retryInPlaceOff: retryInPlaceOffDraft,
+            retryCount: Int(retryCountDraft.trimmingCharacters(in: .whitespacesAndNewlines)),
+            retryCodes: retryCodesDraft.isEmpty ? nil : retryCodesDraft,
+            passCodes: passCodesDraft.isEmpty ? nil : passCodesDraft,
             passUserAgent: passUserAgentDraft,
             authHeader: authHeaderDraft,
             nativeCompaction: nativeCompactionDraft,

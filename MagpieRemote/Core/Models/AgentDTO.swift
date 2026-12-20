@@ -32,6 +32,14 @@ struct AgentDTO: Codable, Sendable, Identifiable, Hashable {
     var joined: Bool?
     /// Codex 的 ChatGPT 额度用尽、暂时以 magpie 为提供方。
     var appOut: JSONValue?
+    /// Codex 保持在自身 ChatGPT 登录上但当前配额已耗尽（`agentJSON.usedUp`）。
+    var usedUp: JSONValue?
+    /// Agent 在应用内选择 magpie 配置文件的位置与 key（`agentJSON.chosenIn`）。
+    var chosenIn: ChosenInDTO?
+    /// Agent 官网（含来源参数）与多语言简介（`agent.About`）。
+    var website: String?
+    var description: String?
+    var descriptions: [String: String]?
     /// 接入模式描述（如 `"failover"` 等）。
     var through: String?
     /// Agent 原生遥测配置状态（如写入配置文件的 `DISABLE_TELEMETRY` 等键值）。
@@ -77,6 +85,44 @@ struct AgentDTO: Codable, Sendable, Identifiable, Hashable {
     struct StaleCopyDTO: Codable, Sendable, Hashable {
         var kind: String?
         var since: String?
+    }
+
+    struct ChosenInDTO: Codable, Sendable, Hashable {
+        var whereText: String?
+        var path: String?
+        var key: String?
+
+        enum CodingKeys: String, CodingKey {
+            case whereText = "where"
+            case path, key
+        }
+    }
+
+    /// 根据当前界面语言选择最匹配的简介文案。
+    var localizedDescription: String? {
+        if let descriptions, !descriptions.isEmpty {
+            let lang = Locale.preferredLanguages.first?.lowercased() ?? "en"
+            if lang.hasPrefix("zh-hant") || lang.hasPrefix("zh-tw") || lang.hasPrefix("zh-hk"),
+               let v = descriptions["zh-TW"] ?? descriptions["zh-Hant"], !v.isEmpty {
+                return v
+            }
+            if lang.hasPrefix("zh"), let v = descriptions["zh"], !v.isEmpty {
+                return v
+            }
+            if lang.hasPrefix("ja"), let v = descriptions["ja"], !v.isEmpty {
+                return v
+            }
+            if lang.hasPrefix("ko"), let v = descriptions["ko"], !v.isEmpty {
+                return v
+            }
+            if lang.hasPrefix("de"), let v = descriptions["de"], !v.isEmpty {
+                return v
+            }
+            if let v = descriptions["en"], !v.isEmpty {
+                return v
+            }
+        }
+        return (description?.isEmpty == false) ? description : nil
     }
 }
 

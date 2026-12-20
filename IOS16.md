@@ -21,6 +21,14 @@
 | `keyframeAnimator`（About 页 Logo 脉冲） | `scaleEffect` + `withAnimation` |
 | `glassEffect` / `GlassEffectContainer` | 原本已有 `#available(iOS 26.0, *)` 回退（material / 系统卡片底色） |
 
+## v0.5.0 同步（2026-12-20）
+
+基于上游 `v0.4.0` → `v0.5.0`（magpie `v0.1.6760` + `#8` 用量百分比修复）合并：
+
+- 4 个 ViewModel 冲突按 `ObservableObject` + `@Published` 解决（新增 `usageHidden`、`searchOnlyTyped`、`pageSize`、`spendCaps`、`viaAll`）。
+- 新增 4 个上游 sheet 按本分支兼容方式改写：`@Environment(AppModel.self)` → `@EnvironmentObject`、`@Bindable` → `@ObservedObject`、`ContentUnavailableView` → `MagpieEmptyState`、双参数 `onChange` → 单参数。
+- `project.yml` 保持 `SWIFT_VERSION 5.0`、版本号随上游升至 `0.5.0`。
+
 ## 构建
 
 `.github/workflows/ios16-build.yml`：`macos-26` runner + Xcode 26，`xcodegen generate` 后 `xcodebuild archive`（无签名），产出 `MagpieRemote-ios16.ipa` artifact。

@@ -131,12 +131,12 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
             return numStr
         }
 
+        /// upstream `usage.QuotaWindow.Used` is already a 0–100 percentage
+        /// (server clamps it, e.g. planquota.go `min(100, …)`), same as the
+        /// web console's `quotaFill`: no 0–1 rescaling.
         var percentUsed: Double {
             guard let used else { return 0.0 }
-            if used <= 1.0 {
-                return used * 100.0
-            }
-            return min(used, 100.0)
+            return min(max(used, 0.0), 100.0)
         }
 
         var periodLabel: String? {
@@ -402,6 +402,12 @@ struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
     var cost: Double?
     var priced: Bool?
     var status: Int?
+    var upstreamStatus: Int?
+    var usageUnknown: Bool?
+    var askedEffort: String?
+    var requestType: String?
+    var tierSent: String?
+    var tierServed: String?
     var error: String?
     var millis: Int64?
     var ttft: Int64?
@@ -422,6 +428,15 @@ struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
 
     var totalTokens: Int {
         (input ?? 0) + (output ?? 0) + (cacheRead ?? 0) + (cacheWrite ?? 0)
+    }
+
+    /// 闪电标数量：1 = Fast / Priority，2 = Ultrafast，0 = 非加速或仅请求未实际发送。
+    var fastBoltCount: Int {
+        let sent = (tierSent ?? "").lowercased()
+        let served = (tierServed ?? "").lowercased()
+        if sent == "ultrafast" || served == "ultrafast" { return 2 }
+        if sent == "priority" || sent == "fast" || served == "priority" || served == "fast" { return 1 }
+        return 0
     }
 
     var displayAgent: String { agentName ?? agent ?? "—" }
@@ -448,11 +463,92 @@ struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
         case cacheRead = "cache_read"
         case cacheWrite = "cache_write"
         case cost, priced, status
+        case upstreamStatus = "upstream_status"
+        case usageUnknown = "usage_unknown"
+        case askedEffort = "asked_effort"
+        case requestType = "request_type"
+        case tierSent = "tier_sent"
+        case tierServed = "tier_served"
         case error = "err"
         case millis = "ms"
         case ttft = "ttft_ms"
         case source
         case callerKeyId, callerKeyLabel, access, canceled
+    }
+}
+
+/// `GET /api/usage/recap?year=` 年度回顾报告（`usageapi.Recap`）。
+struct UsageRecapDTO: Codable, Sendable, Hashable {
+    var year: Int?
+    var from: String?
+    var to: String?
+    var years: [Int]?
+    var calls: Int?
+    var input: Int?
+    var output: Int?
+    var cacheRead: Int?
+    var cacheWrite: Int?
+    var reasoning: Int?
+    var cost: Double?
+    var days: Int?
+    var busiest: UsageRecapDayDTO?
+    var models: [UsageRecapShareDTO]?
+    var agents: [UsageRecapShareDTO]?
+    var providers: [UsageRecapShareDTO]?
+
+    var totalTokens: Int {
+        (input ?? 0) + (output ?? 0) + (cacheRead ?? 0) + (cacheWrite ?? 0)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case year, from, to, years, calls, input, output
+        case cacheRead = "cache_read"
+        case cacheWrite = "cache_write"
+        case reasoning, cost, days, busiest, models, agents, providers
+    }
+}
+
+struct UsageRecapDayDTO: Codable, Sendable, Hashable {
+    var day: String?
+    var date: String?
+    var calls: Int?
+    var tokens: Int?
+    var cost: Double?
+
+    var displayDate: String { day ?? date ?? "—" }
+}
+
+struct UsageRecapShareDTO: Codable, Sendable, Identifiable, Hashable {
+    var id: String?
+    var name: String?
+    var icon: String?
+    var calls: Int?
+    var tokens: Int?
+    var cost: Double?
+    var share: Double?
+
+    var stableID: String { id ?? name ?? UUID().uuidString }
+    var displayName: String { (name?.isEmpty == false ? name! : (id ?? "—")) }
+}
+
+/// `GET /api/usage/spendcaps` API Key 花费上限与提供商预算卡片（`spendCap`）。
+struct SpendCapCardDTO: Codable, Sendable, Identifiable, Hashable {
+    var id: String
+    var provider: String
+    var name: String
+    var icon: String?
+    var key: String?
+    var period: String?
+    var amount: Double?
+    var currency: String?
+    var spent: Double?
+    var reset: String?
+    var held: Bool?
+    var unknown: Bool?
+
+    var ratio: Double {
+        guard let amount, amount > 0, let spent else { return 0 }
+        return min(max(spent / amount, 0), 1.5)
     }
 }
 

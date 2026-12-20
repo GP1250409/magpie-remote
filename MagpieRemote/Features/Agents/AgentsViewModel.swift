@@ -391,6 +391,21 @@ final class AgentsViewModel: ObservableObject {
             return false
         }
     }
+
+    /// 获取近 30 天来自其他电脑的远程 Agent 与上报设备（`GET /api/agents/remote`）。
+    func loadRemoteAgents(client: MagpieAPIClient) async -> RemoteAgentsResponseDTO? {
+        do {
+            return try await client.send(.get("/api/agents/remote"), as: RemoteAgentsResponseDTO.self, timeout: 20)
+        } catch {
+            saveError = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return nil
+        }
+    }
+
+    /// 获取当前正在运行的 CLI 更新命令、输出行与耗时（`GET /api/agents/cli/running`）。
+    func loadRunningCLIUpdates(client: MagpieAPIClient) async -> [String: AgentCLIUpdateRunDTO] {
+        (try? await client.send(.get("/api/agents/cli/running"), as: [String: AgentCLIUpdateRunDTO].self, timeout: 10)) ?? [:]
+    }
 }
 
 /// 校验新增 Claude Code 独立目录名称（对齐上游 `internal/agent/claude_dirs.go`）。

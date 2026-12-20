@@ -6,6 +6,8 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
     var name: String?
     var on: Bool?
     var context: Int?
+    /// 模型提示词与回复共享的总窗口（当 models.dev 提供大于 `context` 的总窗时）。
+    var whole: Int?
     var output: Int?
     var efforts: [String]?
     /// 用户保留的推理档；缺省表示全部保留。
@@ -43,6 +45,8 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
     var proxy: String?
     var headers: [String: String]?
     var system: String?
+    /// DeepSeek 等厂商的峰时定价窗口信息（`peakHoursJSON`）。
+    var peakHours: PeakHoursDTO?
 
     init(id: String, name: String? = nil, on: Bool? = nil) {
         self.id = id
@@ -71,6 +75,7 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
         self.name = try container.decodeIfPresent(String.self, forKey: .name)
         self.on = try container.decodeIfPresent(Bool.self, forKey: .on)
         self.context = try container.decodeIfPresent(Int.self, forKey: .context)
+        self.whole = try? container.decodeIfPresent(Int.self, forKey: .whole)
         self.output = try container.decodeIfPresent(Int.self, forKey: .output)
         self.efforts = try container.decodeIfPresent([String].self, forKey: .efforts)
         self.kept = try container.decodeIfPresent([String].self, forKey: .kept)
@@ -103,6 +108,7 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
         self.proxy = try? container.decodeIfPresent(String.self, forKey: .proxy)
         self.headers = try? container.decodeIfPresent([String: String].self, forKey: .headers)
         self.system = try? container.decodeIfPresent(String.self, forKey: .system)
+        self.peakHours = try? container.decodeIfPresent(PeakHoursDTO.self, forKey: .peakHours)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -111,6 +117,7 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
         try container.encodeIfPresent(name, forKey: .name)
         try container.encodeIfPresent(on, forKey: .on)
         try container.encodeIfPresent(context, forKey: .context)
+        try container.encodeIfPresent(whole, forKey: .whole)
         try container.encodeIfPresent(output, forKey: .output)
         try container.encodeIfPresent(efforts, forKey: .efforts)
         try container.encodeIfPresent(kept, forKey: .kept)
@@ -143,14 +150,15 @@ struct ProviderModelDTO: Codable, Sendable, Identifiable, Hashable, CustomString
         try container.encodeIfPresent(proxy, forKey: .proxy)
         try container.encodeIfPresent(headers, forKey: .headers)
         try container.encodeIfPresent(system, forKey: .system)
+        try container.encodeIfPresent(peakHours, forKey: .peakHours)
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, on, context, output, efforts, kept, images, disabled
+        case id, name, on, context, whole, output, efforts, kept, images, disabled
         case maker, released, free, zero, best, inputs
         case kind, api, same, wire, tier, canUltra, effortBy, listedEfforts
         case fastOffered, reasonless, ownImages, noAPI, given, twin
-        case remoteList, listedOutput, keyCount, upstream, proxy, headers, system
+        case remoteList, listedOutput, keyCount, upstream, proxy, headers, system, peakHours
     }
 }
 
@@ -191,8 +199,17 @@ struct ProviderDTO: Codable, Sendable, Identifiable, Hashable {
     var maxConcurrency: Int?
     var queueLimit: Int?
     var queueWait: Int?
+    /// 超出并发上限时不排队，直接交由下一节点或立即拒绝（`Provider.NoQueue`）。
+    var noQueue: Bool?
+    /// 图片长边缩放像素上限（`Provider.ImageSide`）。
+    var imageSide: Int?
     var maxRPM: Int?
     var maxImages: [String: Int]?
+    /// 绘图模型计数（已排除隐藏项）与视频模型列表/名称/隐藏项。
+    var draws: Int?
+    var filmIds: [String]?
+    var filmNames: [String: String]?
+    var hiddenVideomakers: [String]?
     var priceRate: Double?
     /// sub2api 中转美元充值汇率，以及各 Key 的组倍率。
     var topUpRate: Double?
@@ -213,9 +230,13 @@ struct ProviderDTO: Codable, Sendable, Identifiable, Hashable {
     var proxyGone: String?
     /// Remote magpie：自动在本机连接远端已接入的 Agent，以及备用地址列表。
     var connectAgents: Bool?
+    var reportAgents: Bool?
     var libraryShared: Bool?
     var addresses: [String]?
     var takesAddresses: Bool?
+    /// 按正则模式选中的模型规则与实际命中的模型列表。
+    var match: [String]?
+    var matched: [String]?
     /// 媒体生成端点与接口风格（`""` 自动 / `"openai"` / `"ark"`）。
     var mediaURL: String?
     var mediaAPI: String?
@@ -253,6 +274,13 @@ struct ProviderDTO: Codable, Sendable, Identifiable, Hashable {
     var socket: String?
     var takesSocket: Bool?
     var limitRestOff: Bool?
+    var limitRestCap: Int?
+    var retryInPlaceOff: Bool?
+    var retryCount: Int?
+    var retryCodes: String?
+    var passCodes: String?
+    var accountAdded: [String: [String]]?
+    var servedCheck: Bool?
     var passUserAgent: Bool?
     var authHeader: String?
     var bothAuth: Bool?
@@ -929,6 +957,8 @@ struct ProviderModelPrefDTO: Encodable, Sendable {
     var id: String?
     var headers: [String: String]?
     var system: String?
+    /// DeepSeek 等厂商的峰时定价窗口信息（`peakHoursJSON`）。
+    var peakHours: PeakHoursDTO?
     var tier: String?
     var overrideEfforts: [String]?
     var fastOffered: Bool?
@@ -941,6 +971,75 @@ struct ProviderModelPrefDTO: Encodable, Sendable {
         case kind, id, headers, system, tier
         case overrideEfforts = "override"
         case fastOffered, upstream, proxy, effortBy
+    }
+}
+
+/// DeepSeek 等模型峰时计价时段（`peakHoursJSON`）。
+struct PeakHoursDTO: Codable, Sendable, Hashable {
+    var now: Bool?
+    var changes: [Int64]?
+    var hours: [[Int]]?
+}
+
+/// `POST /api/served/stats`：按最近 7 天真实调用统计各账号实际应答模型与速度。
+struct ServedStatsResponseDTO: Codable, Sendable, Hashable {
+    var provider: String?
+    var accounts: [ServedAccountDTO]?
+    var models: [String]?
+}
+
+struct ServedAccountDTO: Codable, Sendable, Identifiable, Hashable {
+    var account: String
+    var model: String
+    var n: Int?
+    var latest: Int?
+    var moved: Int?
+    var served: String?
+    var tps: Double?
+    var speedN: Int?
+    var othersTps: Double?
+    var othersN: Int?
+    var tier: String?
+    var reasoning: Int?
+    var verdict: String?
+
+    var id: String { "\(account)|\(model)" }
+
+    enum CodingKeys: String, CodingKey {
+        case account, model, n, latest, moved, served, tps
+        case speedN = "speed_n"
+        case othersTps = "others_tps"
+        case othersN = "others_n"
+        case tier, reasoning, verdict
+    }
+}
+
+/// `POST /api/served/check`：主动探测指定模型在各订阅账号上的实际应答模型与速度。
+struct ServedCheckResponseDTO: Codable, Sendable, Hashable {
+    var provider: String?
+    var model: String?
+    var accounts: [ServedProbeDTO]?
+}
+
+struct ServedProbeDTO: Codable, Sendable, Identifiable, Hashable {
+    var account: String
+    var id: String
+    var ok: Bool
+    var error: String?
+    var wrong: Bool?
+    var served: String?
+    var moved: Bool?
+    var reasoning: Int?
+    var output: Int?
+    var tps: Double?
+    var ttftMs: Int64?
+    var ms: Int64?
+    var unlike: String?
+
+    enum CodingKeys: String, CodingKey {
+        case account, id, ok, error, wrong, served, moved, reasoning, output, tps
+        case ttftMs = "ttft_ms"
+        case ms, unlike
     }
 }
 
@@ -1107,10 +1206,13 @@ struct ProviderSaveRequest: Encodable, Sendable {
     var maxConcurrency: Int? = nil
     var queueLimit: Int? = nil
     var queueWait: Int? = nil
+    var noQueue: Bool? = nil
+    var imageSide: Int? = nil
     var maxRPM: Int? = nil
     var priceRate: Double? = nil
     var topUpRate: Double? = nil
     var connectAgents: Bool? = nil
+    var reportAgents: Bool? = nil
     var from: String? = nil
     // 官方编辑器的高级字段
     var unlisted: Bool? = nil
@@ -1125,6 +1227,11 @@ struct ProviderSaveRequest: Encodable, Sendable {
     var http1: Bool? = nil
     var socket: String? = nil
     var limitRestOff: Bool? = nil
+    var limitRestCap: Int? = nil
+    var retryInPlaceOff: Bool? = nil
+    var retryCount: Int? = nil
+    var retryCodes: String? = nil
+    var passCodes: String? = nil
     var passUserAgent: Bool? = nil
     var authHeader: String? = nil
     var nativeCompaction: Bool? = nil
@@ -1168,11 +1275,11 @@ struct ProviderSaveRequest: Encodable, Sendable {
         case id, name, preset, key, chat, responses, anthropic, gemini, baseAPI
         case isNew = "new"
         case searches, unredacted, models, proxy, routing, affinity, sink
-        case useFirst, noStandIn, maxConcurrency, queueLimit, queueWait, maxRPM
-        case priceRate, topUpRate, connectAgents, from
+        case useFirst, noStandIn, maxConcurrency, queueLimit, queueWait, noQueue, imageSide, maxRPM
+        case priceRate, topUpRate, connectAgents, reportAgents, from
         case unlisted, noModels, bestInFamily, listOff
         case headers, extraBody, replyHeaders, passHeaders
-        case insecureTLS, http1, socket, limitRestOff
+        case insecureTLS, http1, socket, limitRestOff, limitRestCap, retryInPlaceOff, retryCount, retryCodes, passCodes
         case passUserAgent, authHeader, nativeCompaction, passErrors
         case modelsURL, balanceURL, balancePath, balanceMethod, balanceToken
         case keysUrl, website, fallback, vertex, copyOf, contexts, outputs
@@ -1208,10 +1315,13 @@ struct ProviderSaveRequest: Encodable, Sendable {
         try c.encodeIfPresent(maxConcurrency, forKey: .maxConcurrency)
         try c.encodeIfPresent(queueLimit, forKey: .queueLimit)
         try c.encodeIfPresent(queueWait, forKey: .queueWait)
+        try c.encodeIfPresent(noQueue, forKey: .noQueue)
+        try c.encodeIfPresent(imageSide, forKey: .imageSide)
         try c.encodeIfPresent(maxRPM, forKey: .maxRPM)
         try c.encodeIfPresent(priceRate, forKey: .priceRate)
         try c.encodeIfPresent(topUpRate, forKey: .topUpRate)
         try c.encodeIfPresent(connectAgents, forKey: .connectAgents)
+        try c.encodeIfPresent(reportAgents, forKey: .reportAgents)
         try c.encodeIfPresent(from, forKey: .from)
         try c.encodeIfPresent(unlisted, forKey: .unlisted)
         try c.encodeIfPresent(noModels, forKey: .noModels)
@@ -1225,6 +1335,11 @@ struct ProviderSaveRequest: Encodable, Sendable {
         try c.encodeIfPresent(http1, forKey: .http1)
         try c.encodeIfPresent(socket, forKey: .socket)
         try c.encodeIfPresent(limitRestOff, forKey: .limitRestOff)
+        try c.encodeIfPresent(limitRestCap, forKey: .limitRestCap)
+        try c.encodeIfPresent(retryInPlaceOff, forKey: .retryInPlaceOff)
+        try c.encodeIfPresent(retryCount, forKey: .retryCount)
+        try c.encodeIfPresent(retryCodes, forKey: .retryCodes)
+        try c.encodeIfPresent(passCodes, forKey: .passCodes)
         try c.encodeIfPresent(passUserAgent, forKey: .passUserAgent)
         try c.encodeIfPresent(authHeader, forKey: .authHeader)
         try c.encodeIfPresent(nativeCompaction, forKey: .nativeCompaction)

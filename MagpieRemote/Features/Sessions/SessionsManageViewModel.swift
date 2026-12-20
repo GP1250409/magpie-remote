@@ -10,7 +10,11 @@ final class SessionsManageViewModel: ObservableObject {
     @Published var relocationCompleted: ClaudeRelocationResultDTO?
     @Published var searchHits: [SessionManageSearchHitDTO] = []
     @Published var searchUnread = false
+    @Published var searchOnlyTyped = false
     @Published var isSearching = false
+    @Published var pageSize = 500
+    var hasMore: Bool { data?.more == true }
+    var totalCount: Int { data?.total ?? sessions.count }
     @Published var codexMigrateResult: CodexProviderMigrateResultDTO?
     @Published var isLoading = false
     @Published var isSaving = false
@@ -22,21 +26,37 @@ final class SessionsManageViewModel: ObservableObject {
     var recording: Bool { data?.recording ?? false }
     var reads: SessionReadsDTO? { data?.reads }
 
-    func load(client: MagpieAPIClient, agent: String? = nil) async {
+    func load(client: MagpieAPIClient, agent: String? = nil, offset: Int = 0, append: Bool = false) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         let target = agent ?? selectedAgent ?? agents.first?.agent
         selectedAgent = target
-        var path = "/api/sessions/manage"
-        if let target, let encoded = target.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
-            path += "?agent=\(encoded)"
+        var query: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: "\(pageSize)"),
+            URLQueryItem(name: "offset", value: "\(offset)")
+        ]
+        if let target {
+            query.append(URLQueryItem(name: "agent", value: target))
         }
         do {
-            data = try await client.send(.get(path), as: SessionsManageDTO.self)
+            let res = try await client.send(.get("/api/sessions/manage", query: query), as: SessionsManageDTO.self)
+            if append, var existing = data {
+                existing.sessions = (existing.sessions ?? []) + (res.sessions ?? [])
+                existing.total = res.total
+                existing.more = res.more
+                data = existing
+            } else {
+                data = res
+            }
         } catch {
             errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }
+    }
+
+    func loadMore(client: MagpieAPIClient) async {
+        guard hasMore, !isLoading else { return }
+        await load(client: client, agent: selectedAgent, offset: sessions.count, append: true)
     }
 
     func setRecording(client: MagpieAPIClient, on: Bool) async {
@@ -108,8 +128,8 @@ final class SessionsManageViewModel: ObservableObject {
         }
     }
 
-    /// 按当前选中的 Agent 在服务端搜索会话内容（`GET /api/sessions/search`）。
-    func searchSessions(client: MagpieAPIClient, agent: String, query: String) async {
+    /// 按当前选中的 Agent 在服务端搜索会话内容（`GET /api/sessions/search`，可选 `only=typed` 仅搜用户输入）。
+    func searchSessions(client: MagpieAPIClient, agent: String, query: String, onlyTyped: Bool? = nil) async {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !agent.isEmpty, q.count >= 2 else {
             searchHits = []
@@ -119,11 +139,15 @@ final class SessionsManageViewModel: ObservableObject {
         isSearching = true
         defer { isSearching = false }
         do {
+            var items = [
+                URLQueryItem(name: "agent", value: agent),
+                URLQueryItem(name: "q", value: q)
+            ]
+            if onlyTyped ?? searchOnlyTyped {
+                items.append(URLQueryItem(name: "only", value: "typed"))
+            }
             let res: SessionManageSearchResponseDTO = try await client.send(
-                .get("/api/sessions/search", query: [
-                    URLQueryItem(name: "agent", value: agent),
-                    URLQueryItem(name: "q", value: q)
-                ]),
+                .get("/api/sessions/search", query: items),
                 as: SessionManageSearchResponseDTO.self,
                 timeout: 30
             )

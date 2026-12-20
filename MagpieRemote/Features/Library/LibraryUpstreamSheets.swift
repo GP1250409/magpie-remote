@@ -62,19 +62,50 @@ struct SkillScanFindingDTO: Codable, Sendable, Identifiable, Hashable {
 struct SkillScanReportDTO: Codable, Sendable, Hashable {
     var findings: [SkillScanFindingDTO]
     var more: Int?
+    var off: Bool?
 
-    init(findings: [SkillScanFindingDTO] = [], more: Int? = nil) {
+    init(findings: [SkillScanFindingDTO] = [], more: Int? = nil, off: Bool? = nil) {
         self.findings = findings
         self.more = more
+        self.off = off
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.findings = (try? c.decode([SkillScanFindingDTO].self, forKey: .findings)) ?? []
         self.more = try? c.decodeIfPresent(Int.self, forKey: .more)
+        self.off = try? c.decodeIfPresent(Bool.self, forKey: .off)
     }
 
-    enum CodingKeys: String, CodingKey { case findings, more }
+    enum CodingKeys: String, CodingKey { case findings, more, off }
+}
+
+/// `GET /api/library/servers/unused` 返回的 30 天未使用 MCP 服务器。
+struct UnusedMCPServersResponseDTO: Codable, Sendable, Hashable {
+    var servers: [UnusedMCPServerDTO]
+}
+
+struct UnusedMCPServerDTO: Codable, Sendable, Identifiable, Hashable {
+    var name: String
+    var days: Int
+    var lastUsed: String?
+
+    var id: String { name }
+}
+
+/// `POST /api/library/skills/diff` 返回的技能副本差异。
+struct LibraryFileDiffDTO: Codable, Sendable, Identifiable, Hashable {
+    var path: String
+    var lines: [LibraryDiffLineDTO]?
+    var binary: Bool?
+    var cut: Bool?
+
+    var id: String { path }
+}
+
+struct LibraryDiffLineDTO: Codable, Sendable, Hashable {
+    var op: String
+    var text: String
 }
 
 /// `POST /api/library/mcp-signin` 与 `GET /api/library/mcp-signin/{id}` 响应（`mcpauth.State`）。
