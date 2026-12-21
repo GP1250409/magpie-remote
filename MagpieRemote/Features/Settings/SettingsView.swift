@@ -992,7 +992,7 @@ private struct SettingsNetworkSectionView: View {
                 icon: "bubble.left.and.text.bubble.right.fill",
                 tint: MagpieTheme.accent,
                 isOn: Binding(
-                    get: { settings?.gatewayConversations ?? true },
+                    get: { settings?.gatewayConversations ?? false },
                     set: { on in
                         guard let client = app.client else { return }
                         MagpieHaptics.light()
