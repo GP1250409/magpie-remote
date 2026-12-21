@@ -107,6 +107,8 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
         var marker: Double?
         var aside: Bool?
         var credits: Bool?
+        var family: String?
+        var pool: String?
 
         var id: String { name }
 
@@ -139,6 +141,15 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
             return min(max(used, 0.0), 100.0)
         }
 
+        /// 窗口标题：共享额度池窗口（如 Antigravity 的「5 hours / 7 days」）带上池名称。
+        var displayTitle: String {
+            let base = MagpieQuotaFormat.localizedWindow(name: name, periodLabel: periodLabel).title
+            if let pool, !pool.isEmpty, (family ?? "").isEmpty {
+                return "\(pool) · \(base)"
+            }
+            return base
+        }
+
         var periodLabel: String? {
             guard let period, period > 0 else { return nil }
             if period % 86400 == 0 {
@@ -151,6 +162,72 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
                 return "\(period / 60)m"
             }
             return "\(period)s"
+        }
+    }
+}
+
+extension Array where Element == QuotaItemDTO.QuotaWindowDTO {
+    /// 与服务端 Web 控制台一致：有共享额度池（`pool` 且非 `family` 窗口）时按池显示 5 小时 / 7 天等窗口，
+    /// 否则按模型家族（`family`）取最紧的一项，其余按原顺序展示。
+    var quotaDisplayWindows: [QuotaItemDTO.QuotaWindowDTO] {
+        let isPool: (QuotaItemDTO.QuotaWindowDTO) -> Bool = { w in
+            !(w.pool?.isEmpty ?? true) && (w.family?.isEmpty ?? true)
+        }
+        let pooled = filter(isPool)
+        if !pooled.isEmpty {
+            let poolNames = Set(pooled.compactMap { $0.pool?.isEmpty == false ? $0.pool : nil })
+            let groups = Dictionary(grouping: pooled) { $0.pool ?? "" }
+            let orderedPools = groups.keys.sorted { lhs, rhs in
+                let rank: (String) -> Int = { name in
+                    let first = name.split(whereSeparator: { $0 == " " || $0 == "&" }).first.map(String.init) ?? name
+                    if first == "Gemini" { return 0 }
+                    if first == "Claude" { return 1 }
+                    return 2
+                }
+                return rank(lhs) < rank(rhs)
+            }
+            let hours: (QuotaItemDTO.QuotaWindowDTO) -> Int = { w in
+                let parts = w.name.lowercased().split(separator: " ")
+                guard parts.count >= 2, let n = Int(parts[0]) else { return Int.max }
+                switch parts[1] {
+                case "hour", "hours": return n
+                case "day", "days": return n * 24
+                case "week", "weeks": return n * 168
+                default: return Int.max
+                }
+            }
+            var out: [QuotaItemDTO.QuotaWindowDTO] = []
+            for pool in orderedPools {
+                out.append(contentsOf: (groups[pool] ?? []).sorted { hours($0) < hours($1) })
+            }
+            let rest = filter { w in !isPool(w) && !(w.pool.map { poolNames.contains($0) } ?? false) }
+            out.append(contentsOf: rest)
+            return out
+        }
+        let withFamily = filter { !($0.family?.isEmpty ?? true) }
+        guard !withFamily.isEmpty else { return self }
+        var seenFamilies: [String: Int] = [:]
+        var out: [QuotaItemDTO.QuotaWindowDTO] = []
+        for (index, w) in enumerated() {
+            guard let family = w.family, !family.isEmpty else {
+                out.append(w)
+                continue
+            }
+            if let prev = seenFamilies[family] {
+                if (w.used ?? 0) > (out[prev].used ?? 0) {
+                    out[prev] = w
+                }
+            } else {
+                seenFamilies[family] = out.count
+                out.append(w)
+            }
+            _ = index
+        }
+        return out.map { w in
+            guard let family = w.family, !family.isEmpty else { return w }
+            var copy = w
+            copy.name = family
+            return copy
         }
     }
 }

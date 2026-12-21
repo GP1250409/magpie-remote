@@ -737,7 +737,8 @@ struct UsageView: View {
                 }
             }
 
-            if let windows = quota.windows, !windows.isEmpty {
+            if let rawWindows = quota.windows, !rawWindows.isEmpty {
+                let windows = rawWindows.quotaDisplayWindows
                 let cardHide = Set(app.state?.settings?.cardHide ?? [])
                 let hideResets = cardHide.contains("resets")
                 let showLeft = app.state?.settings?.quotaLeft == true
@@ -751,7 +752,7 @@ struct UsageView: View {
                         let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 5) {
-                                Text(formattedWin.title)
+                                Text(win.displayTitle)
                                     .font(.system(size: 10, weight: .medium))
                                     .foregroundStyle(MagpieTheme.textSecondary)
                                     .lineLimit(1)

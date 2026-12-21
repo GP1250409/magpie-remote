@@ -366,25 +366,30 @@ struct AgentsView: View {
                                 }
                             }
 
-                            if let window = quota.windows?.first {
-                                let winTitle = MagpieQuotaFormat.localizedWindow(name: window.name, periodLabel: window.periodLabel).title
-                                let usedPct = window.percentUsed
-                                let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
-                                HStack(spacing: 6) {
-                                    Text(winTitle)
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(MagpieTheme.textMuted)
-                                    if let walletText = window.formattedWalletBalance {
-                                        Spacer()
-                                        Text(walletText)
-                                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                            .foregroundStyle(MagpieTheme.green)
-                                    } else {
-                                        ProgressView(value: min(shownPct, 100), total: 100)
-                                            .tint(usedPct > 80 ? MagpieTheme.red : MagpieTheme.accent)
-                                        Text(String(format: "%.0f%%", shownPct))
-                                            .font(.system(size: 9.5, design: .monospaced))
-                                            .foregroundStyle(MagpieTheme.textMuted)
+                            if let windows = quota.windows, !windows.isEmpty {
+                                let displayWindows = windows.quotaDisplayWindows
+                                VStack(alignment: .leading, spacing: 4) {
+                                    ForEach(Array(displayWindows.enumerated()), id: \.offset) { _, window in
+                                        let usedPct = window.percentUsed
+                                        let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
+                                        HStack(spacing: 6) {
+                                            Text(window.displayTitle)
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(MagpieTheme.textMuted)
+                                                .lineLimit(1)
+                                            if let walletText = window.formattedWalletBalance {
+                                                Spacer()
+                                                Text(walletText)
+                                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                                    .foregroundStyle(MagpieTheme.green)
+                                            } else {
+                                                ProgressView(value: min(shownPct, 100), total: 100)
+                                                    .tint(usedPct > 80 ? MagpieTheme.red : MagpieTheme.accent)
+                                                Text(String(format: "%.0f%%", shownPct))
+                                                    .font(.system(size: 9.5, design: .monospaced))
+                                                    .foregroundStyle(MagpieTheme.textMuted)
+                                            }
+                                        }
                                     }
                                 }
                             } else {
