@@ -658,7 +658,16 @@ private struct SettingsAppearanceSectionView: View {
                 subtitle: String(localized: "缩放 Web UI 的字号"),
                 icon: "textformat.size",
                 tint: MagpieTheme.amber,
-                selection: SettingsBindings.int(from: settings, key: "textSize", fallback: 100, onSet: onUpdateInt),
+                selection: SettingsBindings.int(from: settings, key: "textSize", fallback: 100, onSet: { _, size in
+                    guard let client = app.client else { return }
+                    Task {
+                        if await viewModel.setTextSize(client: client, size: size),
+                           let updated = viewModel.settings {
+                            app.syncSettings(updated)
+                            MagpieHaptics.success()
+                        }
+                    }
+                }),
                 options: [
                     (90, String(localized: "紧凑")),
                     (100, String(localized: "标准")),
@@ -804,7 +813,20 @@ private struct SettingsUsageSectionView: View {
                 subtitle: String(localized: "配额显示为剩余量而非已用量"),
                 icon: "gauge.with.dots.needle.33percent",
                 tint: MagpieTheme.amber,
-                isOn: SettingsBindings.bool(from: settings, key: "quotaLeft", fallback: false, onSet: onUpdateBool)
+                isOn: Binding(
+                    get: { settings?.quotaLeft ?? false },
+                    set: { on in
+                        guard let client = app.client else { return }
+                        MagpieHaptics.light()
+                        Task {
+                            if await viewModel.setQuotaLeft(client: client, on: on),
+                               let updated = viewModel.settings {
+                                app.syncSettings(updated)
+                                MagpieHaptics.success()
+                            }
+                        }
+                    }
+                )
             )
             SettingsRowDividerView()
             SettingsToggleRowView(
@@ -948,7 +970,20 @@ private struct SettingsNetworkSectionView: View {
                 subtitle: String(localized: "允许局域网设备通过 Gateway Key 访问"),
                 icon: "wifi.router.fill",
                 tint: MagpieTheme.cyan,
-                isOn: SettingsBindings.bool(from: settings, key: "lan", fallback: false, onSet: onUpdateBool)
+                isOn: Binding(
+                    get: { settings?.lan ?? false },
+                    set: { on in
+                        guard let client = app.client else { return }
+                        MagpieHaptics.light()
+                        Task {
+                            if await viewModel.setLAN(client: client, on: on),
+                               let updated = viewModel.settings {
+                                app.syncSettings(updated)
+                                MagpieHaptics.success()
+                            }
+                        }
+                    }
+                )
             )
             SettingsRowDividerView()
             SettingsToggleRowView(
@@ -956,7 +991,20 @@ private struct SettingsNetworkSectionView: View {
                 subtitle: String(localized: "为 Sessions 与用量统计保留请求内容"),
                 icon: "bubble.left.and.text.bubble.right.fill",
                 tint: MagpieTheme.accent,
-                isOn: SettingsBindings.bool(from: settings, key: "gatewayConversations", fallback: true, onSet: onUpdateBool)
+                isOn: Binding(
+                    get: { settings?.gatewayConversations ?? true },
+                    set: { on in
+                        guard let client = app.client else { return }
+                        MagpieHaptics.light()
+                        Task {
+                            if await viewModel.setGatewayRecording(client: client, on: on),
+                               let updated = viewModel.settings {
+                                app.syncSettings(updated)
+                                MagpieHaptics.success()
+                            }
+                        }
+                    }
+                )
             )
             SettingsRowDividerView()
             SettingsToggleRowView(
@@ -1231,7 +1279,20 @@ private struct SettingsCodexGatewayModelsSubgroup: View {
             subtitle: String(localized: "Codex 的 OpenAI 模型声明 multi-agent V1"),
             icon: "person.3.fill",
             tint: MagpieTheme.purple,
-            isOn: SettingsBindings.bool(from: settings, key: "codexAgentsV1", fallback: false, onSet: onUpdateBool)
+            isOn: Binding(
+                get: { settings?.codexAgentsV1 ?? false },
+                set: { on in
+                    guard let client = app.client else { return }
+                    MagpieHaptics.light()
+                    Task {
+                        if await viewModel.setCodexAgentsV1(client: client, on: on),
+                           let updated = viewModel.settings {
+                            app.syncSettings(updated)
+                            MagpieHaptics.success()
+                        }
+                    }
+                }
+            )
         )
         SettingsRowDividerView()
         SettingsFieldRowView(
@@ -1353,7 +1414,20 @@ private struct SettingsPrivacySectionView: View {
                 subtitle: String(localized: "识别规则找不到的姓名与地址"),
                 icon: "brain.head.profile",
                 tint: MagpieTheme.purple,
-                isOn: SettingsBindings.bool(from: settings, key: "redactModel", fallback: false, onSet: onUpdateBool)
+                isOn: Binding(
+                    get: { settings?.redactModel ?? false },
+                    set: { on in
+                        guard let client = app.client else { return }
+                        MagpieHaptics.light()
+                        Task {
+                            if await viewModel.setRedactModel(client: client, on: on),
+                               let updated = viewModel.settings {
+                                app.syncSettings(updated)
+                                MagpieHaptics.success()
+                            }
+                        }
+                    }
+                )
             )
             SettingsRowDividerView()
             SettingsToggleRowView(

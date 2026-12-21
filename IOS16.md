@@ -29,6 +29,7 @@
 - 新增 4 个上游 sheet 按本分支兼容方式改写：`@Environment(AppModel.self)` → `@EnvironmentObject`、`@Bindable` → `@ObservedObject`、`ContentUnavailableView` → `MagpieEmptyState`、双参数 `onChange` → 单参数。
 - `project.yml` 保持 `SWIFT_VERSION 5.0`、版本号随上游升至 `0.5.0`。
 - 修复原生端「显示剩余额度」（`quotaLeft`）只在标线上生效、百分比与进度条仍显示已用的问题：Usage 配额卡片与 Agents 配额面板在开启时改为显示并填充剩余量。
+- 修复一批设置开关不生效：当前 magpie（v0.1.6925）`POST /api/settings` 不会修改独立路由设置的字段，原生端改为调用对应端点：`textSize` → `/api/settings/text-size`、`quotaLeft` → `/api/settings/quota-left`、`lan` → `/api/settings/lan`、`codexAgentsV1` → `/api/settings/codex-agents-v1`、`gatewayConversations` → `/api/sessions/recording`（随后重读设置）、`redactModel` → `/api/privacy-model`（随后重读设置）。
 
 ## 构建
 
