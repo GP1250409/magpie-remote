@@ -341,6 +341,7 @@ struct AgentsView: View {
     // MARK: - 配额面板
     private var quotaPanel: some View {
         let displayedQuotas = Array(viewModel.quotas.prefix(6))
+        let showLeft = app.state?.settings?.quotaLeft == true
         return VStack(alignment: .leading, spacing: 8) {
             MagpieSectionLabel(
                 title: String(localized: "服务商配额"),
