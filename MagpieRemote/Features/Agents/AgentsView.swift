@@ -367,6 +367,8 @@ struct AgentsView: View {
 
                             if let window = quota.windows?.first {
                                 let winTitle = MagpieQuotaFormat.localizedWindow(name: window.name, periodLabel: window.periodLabel).title
+                                let usedPct = window.percentUsed
+                                let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
                                 HStack(spacing: 6) {
                                     Text(winTitle)
                                         .font(.system(size: 10))
@@ -377,9 +379,9 @@ struct AgentsView: View {
                                             .font(.system(size: 10, weight: .semibold, design: .monospaced))
                                             .foregroundStyle(MagpieTheme.green)
                                     } else {
-                                        ProgressView(value: min(window.percentUsed, 100), total: 100)
-                                            .tint(window.percentUsed > 80 ? MagpieTheme.red : MagpieTheme.accent)
-                                        Text(String(format: "%.0f%%", window.percentUsed))
+                                        ProgressView(value: min(shownPct, 100), total: 100)
+                                            .tint(usedPct > 80 ? MagpieTheme.red : MagpieTheme.accent)
+                                        Text(String(format: "%.0f%%", shownPct))
                                             .font(.system(size: 9.5, design: .monospaced))
                                             .foregroundStyle(MagpieTheme.textMuted)
                                     }

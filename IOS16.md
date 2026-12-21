@@ -28,6 +28,7 @@
 - 4 个 ViewModel 冲突按 `ObservableObject` + `@Published` 解决（新增 `usageHidden`、`searchOnlyTyped`、`pageSize`、`spendCaps`、`viaAll`）。
 - 新增 4 个上游 sheet 按本分支兼容方式改写：`@Environment(AppModel.self)` → `@EnvironmentObject`、`@Bindable` → `@ObservedObject`、`ContentUnavailableView` → `MagpieEmptyState`、双参数 `onChange` → 单参数。
 - `project.yml` 保持 `SWIFT_VERSION 5.0`、版本号随上游升至 `0.5.0`。
+- 修复原生端「显示剩余额度」（`quotaLeft`）只在标线上生效、百分比与进度条仍显示已用的问题：Usage 配额卡片与 Agents 配额面板在开启时改为显示并填充剩余量。
 
 ## 构建
 
