@@ -30,12 +30,26 @@ final class MagpieAPIClient: Sendable {
         self.decoder = JSONDecoder()
     }
 
+    /// baseURL 自带的路径前缀（例如 nginx 反代前缀 `/mgp...`）；根路径时为空串。
+    /// 兼容部署在子路径下的 magpie web（公网反代场景）。
+    private var basePath: String {
+        var path = baseURL.path
+        while path.hasSuffix("/") { path.removeLast() }
+        return path == "/" ? "" : path
+    }
+
+    /// 将站内接口路径拼接到 baseURL 的路径前缀之后。
+    private func prefixedPath(_ path: String) -> String {
+        let suffix = path.hasPrefix("/") ? path : "/" + path
+        return basePath + suffix
+    }
+
     // MARK: - 鉴权
 
-    /// 用 Web Key 登录：`GET /?k=<key>` → 服务器种 Cookie 并重定向到主页。
+    /// 用 Web Key 登录：`GET <basePath>/?k=<key>` → 服务器种 Cookie 并重定向到主页。
     func signIn() async throws {
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        components?.path = "/"
+        components?.path = basePath + "/"
         components?.queryItems = [URLQueryItem(name: "k", value: key)]
         guard let url = components?.url else { throw APIError.invalidURL }
 
@@ -44,7 +58,15 @@ final class MagpieAPIClient: Sendable {
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
 
-        let (_, response) = try await perform(request)
+        // 不跟随登录重定向：Cookie 在 303 响应头中已种下；反代前缀场景下重定向目标可能无效。
+        let (_, response): (Data, URLResponse)
+        do {
+            (_, response) = try await session.data(for: request, delegate: Self.noRedirectDelegate)
+        } catch let error as URLError where error.code == .notConnectedToInternet || error.code == .networkConnectionLost {
+            throw APIError.offline
+        } catch {
+            throw APIError.transport(error.localizedDescription)
+        }
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidURL }
 
         // 提取并保存所有 Set-Cookie
@@ -135,7 +157,7 @@ final class MagpieAPIClient: Sendable {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
             throw APIError.invalidURL
         }
-        components.path = endpoint.path
+        components.path = prefixedPath(endpoint.path)
         if !endpoint.query.isEmpty { components.queryItems = endpoint.query }
         guard let url = components.url else { throw APIError.invalidURL }
 
@@ -234,4 +256,21 @@ final class MagpieAPIClient: Sendable {
             throw APIError.from(decodingError: error)
         }
     }
+}
+
+/// 禁止 URLSession 跟随重定向的任务级 delegate（用于 Web Key 登录握手）。
+private final class MagpieNoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}
+
+extension MagpieAPIClient {
+    fileprivate static let noRedirectDelegate = MagpieNoRedirectDelegate()
 }
