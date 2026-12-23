@@ -564,6 +564,56 @@ final class SettingsViewModel {
         }
     }
 
+    // MARK: - 独立路由设置（`POST /api/settings` 会保留服务端当前值，必须走各自端点）
+
+    /// 文字大小（`POST /api/settings/text-size`）。
+    func setTextSize(client: MagpieAPIClient, size: Int) async -> Bool {
+        struct Body: Encodable { let size: Int }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/text-size", body: Body(size: size))
+    }
+
+    /// 配额显示为剩余还是已用（`POST /api/settings/quota-left`）。
+    func setQuotaLeft(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/quota-left", body: Body(on: on))
+    }
+
+    /// 局域网共享（`POST /api/settings/lan`）。
+    func setLAN(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/lan", body: Body(on: on))
+    }
+
+    /// Codex 多 Agent V1（`POST /api/settings/codex-agents-v1`）。
+    func setCodexAgentsV1(client: MagpieAPIClient, on: Bool) async -> Bool {
+        struct Body: Encodable { let on: Bool }
+        return await postSettingsEndpoint(client: client, path: "/api/settings/codex-agents-v1", body: Body(on: on))
+    }
+
+    /// 记录网关对话（`POST /api/sessions/recording`，只返回 `recording`，随后重读设置）。
+    func setGatewayRecording(client: MagpieAPIClient, on: Bool) async -> Bool {
+        isSaving = true
+        errorMessage = nil
+        defer { isSaving = false }
+        do {
+            struct Body: Encodable { let on: Bool; let clear: Bool }
+            _ = try await client.sendData(try Endpoint.post("/api/sessions/recording", body: Body(on: on, clear: false)))
+            await load(client: client)
+            MagpieHaptics.success()
+            return true
+        } catch {
+            errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
+            return false
+        }
+    }
+
+    /// 本地模型脱敏开关（`POST /api/privacy-model` do=on/off，随后重读设置）。
+    func setRedactModel(client: MagpieAPIClient, on: Bool) async -> Bool {
+        guard await postPrivacyModel(client: client, action: on ? "on" : "off") != nil else { return false }
+        await load(client: client)
+        return true
+    }
+
     // MARK: - 配置修复 / 备份导入 / 安全证书 / 隐私模型 / 远程节点 / 公告与许可
 
     func repairConfig(client: MagpieAPIClient) async -> Bool {
