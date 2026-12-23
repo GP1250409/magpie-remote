@@ -737,7 +737,8 @@ struct UsageView: View {
                 }
             }
 
-            if let windows = quota.windows, !windows.isEmpty {
+            if let rawWindows = quota.windows, !rawWindows.isEmpty {
+                let windows = rawWindows.quotaDisplayWindows
                 let cardHide = Set(app.state?.settings?.cardHide ?? [])
                 let hideResets = cardHide.contains("resets")
                 let showLeft = app.state?.settings?.quotaLeft == true
@@ -747,9 +748,11 @@ struct UsageView: View {
                         let hasMarker = win.marker != nil
                         let clampedMarker = win.marker.map { min(max($0, 0), 100) }
                         let isTextOnly = win.text == true || win.isWalletWindow
+                        let usedPct = win.percentUsed
+                        let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 5) {
-                                Text(formattedWin.title)
+                                Text(win.displayTitle)
                                     .font(.system(size: 10, weight: .medium))
                                     .foregroundStyle(MagpieTheme.textSecondary)
                                     .lineLimit(1)
@@ -773,9 +776,9 @@ struct UsageView: View {
                                         .foregroundStyle(MagpieTheme.textPrimary)
                                         .lineLimit(1)
                                 } else {
-                                    Text(String(format: "%.0f%%", win.percentUsed))
+                                    Text(String(format: "%.0f%%", shownPct))
                                         .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(win.percentUsed > 80 ? MagpieTheme.amber : MagpieTheme.accent)
+                                        .foregroundStyle(usedPct > 80 ? MagpieTheme.amber : MagpieTheme.accent)
                                 }
                             }
 
@@ -789,8 +792,8 @@ struct UsageView: View {
 
                                         if !isTextOnly {
                                             RoundedRectangle(cornerRadius: 2, style: .continuous)
-                                                .fill(win.percentUsed > 80 ? MagpieTheme.amber.gradient : MagpieTheme.accent.gradient)
-                                                .frame(width: max(geo.size.width * CGFloat(min(win.percentUsed / 100.0, 1.0)), 2), height: 3.5)
+                                                .fill(usedPct > 80 ? MagpieTheme.amber.gradient : MagpieTheme.accent.gradient)
+                                                .frame(width: max(geo.size.width * CGFloat(min(shownPct / 100.0, 1.0)), 2), height: 3.5)
                                         }
 
                                         if let clampedMarker {

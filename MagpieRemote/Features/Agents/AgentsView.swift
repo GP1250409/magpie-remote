@@ -344,6 +344,7 @@ struct AgentsView: View {
     // MARK: - 配额面板
     private var quotaPanel: some View {
         let displayedQuotas = Array(viewModel.quotas.prefix(6))
+        let showLeft = app.state?.settings?.quotaLeft == true
         return VStack(alignment: .leading, spacing: 8) {
             MagpieSectionLabel(
                 title: String(localized: "服务商配额"),
@@ -368,23 +369,30 @@ struct AgentsView: View {
                                 }
                             }
 
-                            if let window = quota.windows?.first {
-                                let winTitle = MagpieQuotaFormat.localizedWindow(name: window.name, periodLabel: window.periodLabel).title
-                                HStack(spacing: 6) {
-                                    Text(winTitle)
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(MagpieTheme.textMuted)
-                                    if let walletText = window.formattedWalletBalance {
-                                        Spacer()
-                                        Text(walletText)
-                                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                            .foregroundStyle(MagpieTheme.green)
-                                    } else {
-                                        ProgressView(value: min(window.percentUsed, 100), total: 100)
-                                            .tint(window.percentUsed > 80 ? MagpieTheme.red : MagpieTheme.accent)
-                                        Text(String(format: "%.0f%%", window.percentUsed))
-                                            .font(.system(size: 9.5, design: .monospaced))
-                                            .foregroundStyle(MagpieTheme.textMuted)
+                            if let windows = quota.windows, !windows.isEmpty {
+                                let displayWindows = windows.quotaDisplayWindows
+                                VStack(alignment: .leading, spacing: 4) {
+                                    ForEach(Array(displayWindows.enumerated()), id: \.offset) { _, window in
+                                        let usedPct = window.percentUsed
+                                        let shownPct = showLeft ? max(0, 100 - usedPct) : usedPct
+                                        HStack(spacing: 6) {
+                                            Text(window.displayTitle)
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(MagpieTheme.textMuted)
+                                                .lineLimit(1)
+                                            if let walletText = window.formattedWalletBalance {
+                                                Spacer()
+                                                Text(walletText)
+                                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                                    .foregroundStyle(MagpieTheme.green)
+                                            } else {
+                                                ProgressView(value: min(shownPct, 100), total: 100)
+                                                    .tint(usedPct > 80 ? MagpieTheme.red : MagpieTheme.accent)
+                                                Text(String(format: "%.0f%%", shownPct))
+                                                    .font(.system(size: 9.5, design: .monospaced))
+                                                    .foregroundStyle(MagpieTheme.textMuted)
+                                            }
+                                        }
                                     }
                                 }
                             } else {
