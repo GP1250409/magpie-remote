@@ -296,6 +296,9 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var maskAlert: Bool?
     var dingtalkSet: Bool?
     var serverChanSet: Bool?
+    var ntfyServer: String?
+    var ntfySet: Bool?
+    var ntfyTokenSet: Bool?
     var notifyProblem: String?
     var allowIPs: [String]?
     var corsOrigins: [String]?
@@ -672,6 +675,9 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.maskAlert = try? container.decodeIfPresent(Bool.self, forKey: .maskAlert)
         self.dingtalkSet = try? container.decodeIfPresent(Bool.self, forKey: .dingtalkSet)
         self.serverChanSet = try? container.decodeIfPresent(Bool.self, forKey: .serverChanSet)
+        self.ntfyServer = try? container.decodeIfPresent(String.self, forKey: .ntfyServer)
+        self.ntfySet = try? container.decodeIfPresent(Bool.self, forKey: .ntfySet)
+        self.ntfyTokenSet = try? container.decodeIfPresent(Bool.self, forKey: .ntfyTokenSet)
         self.notifyProblem = try? container.decodeIfPresent(String.self, forKey: .notifyProblem)
         self.allowIPs = try? container.decodeIfPresent([String].self, forKey: .allowIPs)
         self.corsOrigins = try? container.decodeIfPresent([String].self, forKey: .corsOrigins)
@@ -767,7 +773,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case codexWarmAt, codexWarmed, claudeWarmed, claudeWarmAtOf, codexImages, orcaCodexAsTUI, codexAsyncApp
         case claudeCodeNoDownload, claudeCodeKept, pickerTiersHidden
         case codexUsers, claudeUsers, desktopIsolatedClaude, desktopLongest
-        case usageAlert, balanceAlert, resetReminder, turnDoneAlert, maskAlert, dingtalkSet, serverChanSet, notifyProblem
+        case usageAlert, balanceAlert, resetReminder, turnDoneAlert, maskAlert, dingtalkSet, serverChanSet, ntfyServer, ntfySet, ntfyTokenSet, notifyProblem
         case allowIPs, corsOrigins, githubTokenMask, githubTokenFrom
         case searchAPIs, searchVendors, searchProvider, searchChoices, searchAuto, searchUnused, searchEfforts, searchEffortNow
         case searcher, searcherEffort, searchFirst, searchAll, searchCount, pageReader

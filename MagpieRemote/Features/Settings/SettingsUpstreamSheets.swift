@@ -1167,6 +1167,9 @@ struct SettingsAdvancedGatewayAndAlertsSheet: View {
     @State private var dingtalkWebhook = ""
     @State private var dingtalkSecret = ""
     @State private var serverChanKey = ""
+    @State private var ntfyServer = ""
+    @State private var ntfyTopic = ""
+    @State private var ntfyToken = ""
     @State private var joinPassword = ""
     @State private var allowIPsText = ""
     @State private var corsText = ""
@@ -1313,6 +1316,65 @@ struct SettingsAdvancedGatewayAndAlertsSheet: View {
                     }
                 }
 
+                Section {
+                    SecureField(
+                        st?.ntfySet == true ? String(localized: "已配置 ntfy 主题（留空保持）") : String(localized: "ntfy 主题"),
+                        text: $ntfyTopic
+                    )
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    TextField(String(localized: "ntfy 服务器（留空默认 https://ntfy.sh）"), text: $ntfyServer)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                    SecureField(
+                        st?.ntfyTokenSet == true ? String(localized: "已配置访问令牌（留空保持）") : String(localized: "访问令牌（可选，tk_...）"),
+                        text: $ntfyToken
+                    )
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    HStack {
+                        Button(String(localized: "保存 ntfy")) {
+                            guard let client = app.client else { return }
+                            let trimmedServer = ntfyServer.trimmingCharacters(in: .whitespacesAndNewlines)
+                            let serverChanged = trimmedServer != (st?.ntfyServer ?? "")
+                            Task {
+                                let ok = await viewModel.saveAlertChannels(
+                                    client: client,
+                                    telegramToken: nil,
+                                    telegramChat: nil,
+                                    discordWebhook: nil,
+                                    ntfyServer: serverChanged ? trimmedServer : nil,
+                                    ntfyTopic: ntfyTopic.isEmpty ? nil : ntfyTopic,
+                                    ntfyToken: ntfyToken.isEmpty ? nil : ntfyToken
+                                )
+                                if ok {
+                                    ntfyTopic = ""
+                                    ntfyToken = ""
+                                    ntfyServer = viewModel.settings?.ntfyServer ?? trimmedServer
+                                    notice = String(localized: "ntfy 配置已保存")
+                                }
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+
+                        Button(String(localized: "发送测试")) {
+                            guard let client = app.client else { return }
+                            Task {
+                                if await viewModel.testAlertChannel(client: client, to: "ntfy") {
+                                    notice = String(localized: "已向 ntfy 发送测试消息")
+                                }
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(st?.ntfySet != true)
+                    }
+                } header: {
+                    Text(String(localized: "ntfy 推送"))
+                }
+
                 Section(String(localized: "访问控制与系统源")) {
                     HStack {
                         SecureField(
@@ -1412,6 +1474,7 @@ struct SettingsAdvancedGatewayAndAlertsSheet: View {
             .onAppear {
                 barkServer = st?.barkServer ?? ""
                 barkDaily = st?.barkDaily ?? ""
+                ntfyServer = st?.ntfyServer ?? ""
                 allowIPsText = (st?.allowIPs ?? []).joined(separator: ", ")
                 corsText = (st?.corsOrigins ?? []).joined(separator: ", ")
                 updateMirror = st?.updateMirror ?? ""

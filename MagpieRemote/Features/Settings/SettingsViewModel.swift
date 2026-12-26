@@ -232,7 +232,10 @@ final class SettingsViewModel {
         pushoverUser: String? = nil,
         dingtalkWebhook: String? = nil,
         dingtalkSecret: String? = nil,
-        serverChanKey: String? = nil
+        serverChanKey: String? = nil,
+        ntfyServer: String? = nil,
+        ntfyTopic: String? = nil,
+        ntfyToken: String? = nil
     ) async -> Bool {
         var payload: [String: String] = [:]
         if let telegramToken { payload["telegramToken"] = telegramToken }
@@ -244,6 +247,9 @@ final class SettingsViewModel {
         if let dingtalkWebhook { payload["dingtalkWebhook"] = dingtalkWebhook }
         if let dingtalkSecret { payload["dingtalkSecret"] = dingtalkSecret }
         if let serverChanKey { payload["serverChanKey"] = serverChanKey }
+        if let ntfyServer { payload["ntfyServer"] = ntfyServer }
+        if let ntfyTopic { payload["ntfyTopic"] = ntfyTopic }
+        if let ntfyToken { payload["ntfyToken"] = ntfyToken }
         guard let bodyData = try? JSONSerialization.data(withJSONObject: payload) else {
             errorMessage = String(localized: "请求数据无效")
             return false

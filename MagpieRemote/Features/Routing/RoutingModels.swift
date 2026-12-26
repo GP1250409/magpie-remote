@@ -310,6 +310,7 @@ struct GatewayTryDTO: Codable, Sendable, Hashable {
     var routed: Bool?
     var upstream: String?
     var status: Int?
+    var fail: String?
     var error: String?
     var millis: Int64?
     var ttft: Int64?
@@ -317,10 +318,12 @@ struct GatewayTryDTO: Codable, Sendable, Hashable {
     var reasoningHidden: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case id, provider, model, wire, served, swapped, routed, upstream, status, error
+        case id, provider, model, wire, served, swapped, routed, upstream, status, fail, error
         case millis = "ms"
         case ttft, firstReasoning, reasoningHidden
     }
+
+    var failLabel: String? { RoutingFormat.failLabel(fail) }
 }
 
 struct GatewaySeatPriceDTO: Codable, Sendable, Hashable {
@@ -1083,9 +1086,22 @@ enum RoutingFormat {
         return f.string(from: date)
     }
 
+    /// 将上游 `gateway.Try.fail` 失败码映射为可读标签（按需收录，未收录返回 nil）。
+    static func failLabel(_ fail: String?) -> String? {
+        switch fail {
+        case "plugin_runtime": return String(localized: "Bun 未就绪")
+        default: return nil
+        }
+    }
+
     static func statusText(_ route: GatewayRouteDTO) -> String {
         if route.canceled == true { return String(localized: "已取消") }
-        if let status = route.status, status >= 400 { return "\(status)" }
+        if let status = route.status, status >= 400 {
+            if let label = route.tries?.last(where: { $0.fail != nil })?.failLabel {
+                return "\(status) · \(label)"
+            }
+            return "\(status)"
+        }
         if route.isPending { return String(localized: "进行中") }
         return String(localized: "成功")
     }
@@ -1157,6 +1173,9 @@ enum RoutingFormat {
         }
 
         if route.isError {
+            if route.tries?.last(where: { $0.fail != nil })?.fail == "plugin_runtime" {
+                return String(localized: "\(agentName) 请求 \(modelName) 未到达厂商：运行插件所需的 Bun 未就绪（不触发账号冷却），magpie 会自动下载 Bun。")
+            }
             let err = route.error ?? "HTTP \(route.status ?? 500)"
             return String(localized: "\(agentName) 请求 \(modelName) 失败：\(err)。没有候选席位能完成本次调用。")
         }

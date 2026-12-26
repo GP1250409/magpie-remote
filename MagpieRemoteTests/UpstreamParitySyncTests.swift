@@ -1819,4 +1819,38 @@ final class UpstreamParitySyncTests: XCTestCase {
         XCTAssertEqual(ledger.rows?.first?.labels, ["bugfix"])
         XCTAssertEqual(ledger.rows?.first?.title, "Fix search bar")
     }
+
+    func testUpstream7754To7770ParityFields() throws {
+        // v0.1.7754: ntfy alert channel flags (topic/token secrets are never sent back)
+        let settingsJSON = Data(#"{"ntfyServer":"https://ntfy.example.com","ntfySet":true,"ntfyTokenSet":true}"#.utf8)
+        let st = try JSONDecoder().decode(SettingsDTO.self, from: settingsJSON)
+        XCTAssertEqual(st.ntfyServer, "https://ntfy.example.com")
+        XCTAssertEqual(st.ntfySet, true)
+        XCTAssertEqual(st.ntfyTokenSet, true)
+
+        // v0.1.7759: budget / spend cap details on GroupPlanRowDTO
+        let rowJSON = Data(#"{"provider":"openai","capped":100,"budget":true,"spendCap":10,"spendAmount":70,"spendCur":"cny","spendRate":7,"spent":10,"spendPeriod":"week","spendUnread":false,"capBack":"2026-12-28T00:00:00Z"}"#.utf8)
+        let row = try JSONDecoder().decode(GroupPlanRowDTO.self, from: rowJSON)
+        XCTAssertEqual(row.capped, 100)
+        XCTAssertEqual(row.budget, true)
+        XCTAssertEqual(row.spendCap, 10)
+        XCTAssertEqual(row.spendAmount, 70)
+        XCTAssertEqual(row.spendCur, "cny")
+        XCTAssertEqual(row.spendPeriod, "week")
+        XCTAssertEqual(row.spendUnread, false)
+
+        // v0.1.7760: omp advisor_interval field display title
+        let field = FieldDTO(key: "advisor_interval", label: "advisor interval", value: "3")
+        XCTAssertEqual(MagpieFieldFormat.displayTitle(for: field), String(localized: "顾问审查间隔"))
+
+        // v0.1.7770 (f33f9cd6): plugin_runtime route fail code (HTTP 503, no cooldown)
+        let routeJSON = Data(#"{"id":42,"agent":"codex","model":"gpt-5","done":true,"status":503,"error":"Bun runtime not ready","tries":[{"provider":"workbuddy","status":503,"fail":"plugin_runtime","error":"Bun runtime not ready"}]}"#.utf8)
+        let route = try JSONDecoder().decode(GatewayRouteDTO.self, from: routeJSON)
+        XCTAssertEqual(route.tries?.first?.fail, "plugin_runtime")
+        XCTAssertEqual(route.tries?.first?.failLabel, String(localized: "Bun 未就绪"))
+        XCTAssertEqual(RoutingFormat.failLabel("plugin_runtime"), String(localized: "Bun 未就绪"))
+        XCTAssertNil(RoutingFormat.failLabel("unknown_code"))
+        XCTAssertEqual(RoutingFormat.statusText(route), "503 · \(String(localized: "Bun 未就绪"))")
+        XCTAssertTrue(RoutingFormat.decisionCaption(for: route).contains("Bun"))
+    }
 }
