@@ -752,6 +752,8 @@ struct WithdrawnPluginDTO: Codable, Sendable, Identifiable, Hashable {
 struct UnremovedProviderDTO: Codable, Sendable, Identifiable, Hashable {
     var id: String
     var error: String?
+    /// 当因被设置项引用而拒绝删除时返回的结构化占用位置（`#11601`）。
+    var used: [GroupInUseDTO]?
 }
 
 /// 预设 Provider 模板

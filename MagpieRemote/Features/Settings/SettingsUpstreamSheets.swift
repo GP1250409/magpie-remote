@@ -119,6 +119,19 @@ struct SettingsHelperModelsSheet: View {
                     }
 
                     modelPickerRow(
+                        title: String(localized: "Codex 小模型替代"),
+                        current: st?.codexSmallModel ?? "",
+                        autoLabel: nil,
+                        missing: missingPick(for: st?.codexSmallModel),
+                        options: st?.titleModels ?? [],
+                        allowOff: false
+                    ) { model in
+                        updateCodexSideJob(model: model) { vm, client, m in
+                            await vm.setCodexSmallModel(client: client, model: m)
+                        }
+                    }
+
+                    modelPickerRow(
                         title: String(localized: "Codex 自动审查"),
                         current: st?.codexAutoReview ?? "",
                         autoLabel: nil,
@@ -593,6 +606,7 @@ struct SettingsCloudSyncSheet: View {
     @State private var syncLibrary = true
     @State private var syncMemory = true
     @State private var syncUsage = false
+    @State private var usageDays = 90
     @State private var syncSessionTitles = false
     @State private var syncArtifacts = false
     @State private var syncSignIns = false
@@ -680,6 +694,25 @@ struct SettingsCloudSyncSheet: View {
                         Toggle(String(localized: "同步用量统计"), isOn: $syncUsage)
                         if syncUsage {
                             Toggle(String(localized: "附带脱敏后的会话标题"), isOn: $syncSessionTitles)
+                            if status?.on == true {
+                                Picker(String(localized: "云端保留用量时长"), selection: $usageDays) {
+                                    Text(String(localized: "90 天")).tag(90)
+                                    Text(String(localized: "1 年")).tag(365)
+                                    Text(String(localized: "全部")).tag(-1)
+                                }
+                                .onChange(of: usageDays) { oldValue, newValue in
+                                    guard oldValue != newValue,
+                                          newValue != (status?.usageDays ?? 90),
+                                          let client = app.client else { return }
+                                    Task {
+                                        if let updated = await viewModel.setDavSyncUsageDays(client: client, days: newValue) {
+                                            applyLoaded(updated)
+                                        } else {
+                                            usageDays = status?.usageDays ?? 90
+                                        }
+                                    }
+                                }
+                            }
                             if let left = status?.titlesLeft, !left.isEmpty {
                                 Text(left)
                                     .font(.caption2)
@@ -854,6 +887,7 @@ struct SettingsCloudSyncSheet: View {
         syncLibrary = s.library ?? true
         syncMemory = s.memory ?? true
         syncUsage = s.usage ?? false
+        usageDays = (s.usageDays == 365 || s.usageDays == -1) ? s.usageDays! : 90
         syncSessionTitles = s.sessionTitles ?? false
         syncArtifacts = s.artifacts ?? false
         syncSignIns = s.signIns ?? false

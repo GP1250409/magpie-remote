@@ -64,6 +64,8 @@ struct GroupDTO: Codable, Sendable, Identifiable, Hashable {
     var firstToken: Int?
     var patience: Int?
     var off: [String]?
+    /// 仅在匹配规则指名时才承接请求的成员模型 ID（`#2101` `provider.Group.RuleOnly`）。
+    var ruleOnly: [String]?
     var disabled: Bool?
     var keys: [String]?
     var accounts: [String]?
@@ -100,7 +102,7 @@ struct GroupDTO: Codable, Sendable, Identifiable, Hashable {
         case id, ref, name, listedAs, note, members, former, match, matched, placed
         case routing, affinity, classifier, classifierMore, intentSure, classifyPrompt, classifyImage
         case effort, template, rules, pick, review, unlists, sink, noSink, firstToken, patience
-        case off, disabled, keys, accounts, compact, levels, fast, ultra, speed, standard, noReroute, weights, weightTenths, effortMaps
+        case off, ruleOnly, disabled, keys, accounts, compact, levels, fast, ultra, speed, standard, noReroute, weights, weightTenths, effortMaps
         case family, redact, seen, auto, hidden, ready, holds, offers, shared, picked, decides
         case memberInfo, patterns, routedAt, context, classifierFailed, deciding, corrections
     }
@@ -136,6 +138,7 @@ struct GroupDTO: Codable, Sendable, Identifiable, Hashable {
         self.firstToken = try? c.decodeIfPresent(Int.self, forKey: .firstToken)
         self.patience = try? c.decodeIfPresent(Int.self, forKey: .patience)
         self.off = try? c.decodeIfPresent([String].self, forKey: .off)
+        self.ruleOnly = try? c.decodeIfPresent([String].self, forKey: .ruleOnly)
         self.disabled = try? c.decodeIfPresent(Bool.self, forKey: .disabled)
         self.keys = try? c.decodeIfPresent([String].self, forKey: .keys)
         self.accounts = try? c.decodeIfPresent([String].self, forKey: .accounts)
@@ -475,12 +478,25 @@ struct GroupInUseDTO: Codable, Sendable, Identifiable, Hashable {
 struct GroupInUsePlaceDTO: Codable, Sendable, Hashable {
     var agent: String?
     var label: String
+    /// 该设置所在的页面路径（`#11601` `provider.JobPick.In`，如 `["Settings", "Models"]`）。
+    var inPath: [String]?
+
+    enum CodingKeys: String, CodingKey {
+        case agent, label
+        case inPath = "in"
+    }
 
     var displayText: String {
+        let name: String
         if let agent, !agent.isEmpty {
-            return "\(agent) \(label)"
+            name = "\(agent) \(label)"
+        } else {
+            name = label
         }
-        return label
+        if let inPath, !inPath.isEmpty {
+            return (inPath + [name]).joined(separator: " › ")
+        }
+        return name
     }
 }
 
@@ -653,6 +669,7 @@ struct GroupSaveRequest: Encodable, Sendable {
     var firstToken: Int? = nil
     var patience: Int? = nil
     var off: [String]? = nil
+    var ruleOnly: [String]? = nil
     var pick: String? = nil
     var review: String? = nil
     var intentSure: Double? = nil
@@ -704,6 +721,7 @@ struct GroupSaveRequest: Encodable, Sendable {
             firstToken: group.firstToken,
             patience: group.patience,
             off: group.off?.filter { memberSet.contains($0) },
+            ruleOnly: group.ruleOnly?.filter { memberSet.contains($0) },
             pick: group.pick.flatMap { memberSet.contains($0) ? $0 : nil },
             review: group.review.flatMap { orderedMembers.count > 1 && memberSet.contains($0) ? $0 : nil },
             intentSure: group.intentSure,
@@ -759,6 +777,7 @@ struct GroupSaveRequest: Encodable, Sendable {
             firstToken: editing?.firstToken,
             patience: editing?.patience,
             off: editing?.off?.filter { memberSet.contains($0) },
+            ruleOnly: editing?.ruleOnly?.filter { memberSet.contains($0) },
             pick: editing?.pick.flatMap { memberSet.contains($0) ? $0 : nil },
             review: editing?.review.flatMap { draft.members.count > 1 && memberSet.contains($0) ? $0 : nil },
             intentSure: editing?.intentSure,

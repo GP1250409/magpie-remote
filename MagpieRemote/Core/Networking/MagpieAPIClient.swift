@@ -187,8 +187,12 @@ final class MagpieAPIClient: Sendable {
             let error: String?
             let detail: String?
             let why: String?
+            let used: String?
         }
         if let obj = try? JSONDecoder().decode(ErrorEnvelope.self, from: data) {
+            if let used = obj.used, used.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") {
+                return used
+            }
             if let why = obj.why, why.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") {
                 return why
             }

@@ -1853,4 +1853,106 @@ final class UpstreamParitySyncTests: XCTestCase {
         XCTAssertEqual(RoutingFormat.statusText(route), "503 · \(String(localized: "Bun 未就绪"))")
         XCTAssertTrue(RoutingFormat.decisionCaption(for: route).contains("Bun"))
     }
+
+    func testUpstream7771To7899ParityFields() throws {
+        // 590388a / 6f03ab3 / 4aa7852 / 254fe28: GroupDTO.ruleOnly decoding & preservation on reorder/save
+        let groupJSON = Data(#"""
+        {
+          "id": "coder",
+          "ref": "group/coder",
+          "name": "Coder",
+          "members": ["p1/m1", "p2/m2"],
+          "ruleOnly": ["p2/m2", "p3/removed"]
+        }
+        """#.utf8)
+        let group = try JSONDecoder().decode(GroupDTO.self, from: groupJSON)
+        XCTAssertEqual(group.ruleOnly, ["p2/m2", "p3/removed"])
+        let reordered = GroupSaveRequest.reordering(group: group, members: ["p2/m2", "p1/m1"])
+        XCTAssertEqual(reordered.ruleOnly, ["p2/m2"])
+        let draft = group.draft
+        let saved = GroupSaveRequest.saving(draft: draft, editing: group, from: group.id)
+        XCTAssertEqual(saved.ruleOnly, ["p2/m2"])
+
+        // ca30f89: provider.InUse / Used with `in` path & UnremovedProviderDTO.used
+        let unremovedJSON = Data(#"""
+        {
+          "id": "openai",
+          "error": "OpenAI is used by Settings › Models › Image recognition",
+          "used": [
+            {
+              "id": "openai",
+              "name": "OpenAI",
+              "places": [
+                {"label": "Image recognition", "in": ["Settings", "Models"]},
+                {"agent": "Codex", "label": "small-model stand-in", "in": ["Agents"]}
+              ]
+            }
+          ]
+        }
+        """#.utf8)
+        let unremoved = try JSONDecoder().decode(UnremovedProviderDTO.self, from: unremovedJSON)
+        XCTAssertEqual(unremoved.used?.count, 1)
+        XCTAssertEqual(unremoved.used?.first?.places.first?.inPath, ["Settings", "Models"])
+        XCTAssertEqual(unremoved.used?.first?.places.first?.displayText, "Settings › Models › Image recognition")
+        XCTAssertEqual(unremoved.used?.first?.places.last?.displayText, "Agents › Codex small-model stand-in")
+
+        // cf580ff / 32465b5 / fc12ea7: SettingsDTO codexSmallModel, videoGen="off", addrEnv
+        let settingsJSON = Data(#"""
+        {
+          "codexSmallModel": "openai/gpt-5-mini",
+          "videoGen": "off",
+          "onNetwork": true,
+          "addrEnv": "0.0.0.0:3426"
+        }
+        """#.utf8)
+        let settings = try JSONDecoder().decode(SettingsDTO.self, from: settingsJSON)
+        XCTAssertEqual(settings.codexSmallModel, "openai/gpt-5-mini")
+        XCTAssertEqual(settings.videoGen, "off")
+        XCTAssertEqual(settings.onNetwork, true)
+        XCTAssertEqual(settings.addrEnv, "0.0.0.0:3426")
+
+        // a220b4f: DavSyncStatusDTO usageDays
+        let syncJSON = Data(#"{"on": true, "usage": true, "usageDays": 365}"#.utf8)
+        let sync = try JSONDecoder().decode(DavSyncStatusDTO.self, from: syncJSON)
+        XCTAssertEqual(sync.usageDays, 365)
+
+        // 9f97cf3: AgentDTO.menuLive & FieldDTO.wire (Pi Roam)
+        let agentJSON = Data(#"""
+        {
+          "id": "pi-roam",
+          "name": "Pi Roam",
+          "icon": "pi-roam",
+          "menu": true,
+          "menuLive": true,
+          "fields": [{"key": "wire", "label": "Magpie", "value": "on", "wire": true}]
+        }
+        """#.utf8)
+        let agent = try JSONDecoder().decode(AgentDTO.self, from: agentJSON)
+        XCTAssertEqual(agent.menuLive, true)
+        XCTAssertEqual(agent.fields.first?.wire, true)
+
+        // 146807e: QuotaItemDTO sharedBalance, maybeShared, creditsPool
+        let quotaJSON = Data(#"""
+        {
+          "provider": "relay",
+          "name": "Relay Key 2",
+          "balance": "$12.50",
+          "sharedBalance": "Relay Key 1",
+          "maybeShared": true,
+          "creditsPool": "Team Workspace"
+        }
+        """#.utf8)
+        let quota = try JSONDecoder().decode(QuotaItemDTO.self, from: quotaJSON)
+        XCTAssertEqual(quota.sharedBalance, "Relay Key 1")
+        XCTAssertEqual(quota.maybeShared, true)
+        XCTAssertEqual(quota.creditsPool, "Team Workspace")
+
+        // 0d4b8dd: Xingchi plugin ban risk detection
+        let xingchiByName = PluginListingDTO(packageName: "magpie-plugin-xingchi-api", name: "Xingchi")
+        XCTAssertNotNil(xingchiByName.effectiveRiskNote)
+        let xingchiKnown = PluginListingDTO(packageName: "magpie-plugin-freemodel", name: "FreeModel")
+        XCTAssertNotNil(xingchiKnown.effectiveRiskNote)
+        let normalPlugin = PluginListingDTO(packageName: "magpie-plugin-example", name: "Example")
+        XCTAssertNil(normalPlugin.effectiveRiskNote)
+    }
 }

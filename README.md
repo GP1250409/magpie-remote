@@ -34,9 +34,19 @@
 - **Smooth and responsive** — `@Observable` unidirectional data flow with layered rendering; long lists stay stable at 120Hz ProMotion.
 - **Secure and clean** — zero third-party dependencies; Web Keys and passwords live in the system Keychain, and networking uses native `URLSession`.
 
-## 🆕 What's New in v0.7.0
+## 🆕 Latest Upstream Parity (`v0.1.7899`)
 
-Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7753`** (from `v0.1.7217`):
+Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`** (on top of `v0.7.1`, which already included `v0.1.7754`–`v0.1.7770`):
+
+- **Routing Groups (`ruleOnly`)** — Decodes `GroupDTO.ruleOnly` and preserves it across member reordering and group edits (`GroupSaveRequest`).
+- **Structured In-Use Refusals (`used`)** — Parses `used` (and legacy `why`) error envelopes in `MagpieAPIClient`, decodes `UnremovedProviderDTO.used`, and displays `JobPick.in` breadcrumb paths (`Settings › Models › ...`).
+- **Codex Small-Model Stand-In & Video Off** — Adds `SettingsDTO.codexSmallModel` with `POST /api/settings/codex-small` picker in Settings, and validates independent `videoGen = "off"` decoding.
+- **Cloud Sync Usage Retention** — Adds `DavSyncStatusDTO.usageDays` and `POST /api/davsync/usage-days` selector (`90 days` / `1 year` / `All`) in Cloud Sync settings.
+- **Agents, Quotas, `MAGPIE_ADDR` & Plugin Risk** — Adds `AgentDTO.menuLive` and `FieldDTO.wire` (for Pi Roam), `QuotaItemDTO.sharedBalance` / `maybeShared` / `creditsPool`, `SettingsDTO.addrEnv`, and Xingchi ban-risk detection in `PluginListingDTO`.
+
+## v0.7.0 Highlights
+
+Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7753`** (from `v0.1.7217`; `v0.7.1` subsequently synced `v0.1.7754`–`v0.1.7770`):
 
 - **iPhone Compact Shell Fix (#9)** — Refactored `MagpieCompactShellController` to host live page containers directly inside `UITabBarController` (preserving SwiftUI hosting instances across pin/overflow changes), resolving overlap between `.searchable` bars and the floating Liquid Glass `UITabBar`.
 - **Group Sharing, Conflict Guard & Weights** — Added share management tokens, auto-update toggle, overwrite-from-local (`over`), `GroupInUse` deletion conflict parsing, `weightTenths` with empty-map stripping (`weights` / `weightTenths`), and rich import overwrite previews (`serves`/`of`, `models`, `unnamed`, `was → to`).

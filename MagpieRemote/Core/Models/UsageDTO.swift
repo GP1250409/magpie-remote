@@ -76,6 +76,12 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
     var user: String?
     var icon: String?
     var balance: String?
+    /// 与同账号其他 Key 共享同一余额时，首个展示该余额的卡片名称（`#4413`）。
+    var sharedBalance: String?
+    /// 可能与其他卡片共享同一账号余额，汇总时不应重复相加（`#4413`）。
+    var maybeShared: Bool?
+    /// 多个 ChatGPT 账号共享同一个 Workspace 积分池时的首个卡片名称。
+    var creditsPool: String?
     var readError: String?
     var windows: [QuotaWindowDTO]?
     var actions: [QuotaActionDTO]?

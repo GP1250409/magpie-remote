@@ -195,6 +195,8 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     /// 公开访问地址（`MAGPIE_PUBLIC_URL`）。
     var publicURL: String?
     var onNetwork: Bool?
+    /// 环境变量 `MAGPIE_ADDR` 的值；非空且 `onNetwork == true` 时分享开关由环境变量接管。
+    var addrEnv: String?
 
     // MARK: - 媒体与辅助模型选择（Vision / Image / Video / STT / TTS / Translate / GroupDraft）
     var visionModels: [ModelRefOptionDTO]?
@@ -270,6 +272,8 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var codexTitles: String?
     var codexDescriptions: String?
     var codexPredictions: String?
+    /// Codex 记忆/建议小模型替代项（`#11705` `POST /api/settings/codex-small`）。
+    var codexSmallModel: String?
     var codexAutoReview: String?
     var codexClient: String?
     var codexOpen: String?
@@ -574,6 +578,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.configBlocked = try? container.decodeIfPresent(String.self, forKey: .configBlocked)
         self.publicURL = try? container.decodeIfPresent(String.self, forKey: .publicURL)
         self.onNetwork = try? container.decodeIfPresent(Bool.self, forKey: .onNetwork)
+        self.addrEnv = try? container.decodeIfPresent(String.self, forKey: .addrEnv)
 
         // 媒体与辅助模型
         self.visionModels = try? container.decodeIfPresent([ModelRefOptionDTO].self, forKey: .visionModels)
@@ -649,6 +654,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.codexTitles = try? container.decodeIfPresent(String.self, forKey: .codexTitles)
         self.codexDescriptions = try? container.decodeIfPresent(String.self, forKey: .codexDescriptions)
         self.codexPredictions = try? container.decodeIfPresent(String.self, forKey: .codexPredictions)
+        self.codexSmallModel = try? container.decodeIfPresent(String.self, forKey: .codexSmallModel)
         self.codexAutoReview = try? container.decodeIfPresent(String.self, forKey: .codexAutoReview)
         self.codexClient = try? container.decodeIfPresent(String.self, forKey: .codexClient)
         self.codexOpen = try? container.decodeIfPresent(String.self, forKey: .codexOpen)
@@ -755,7 +761,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case agentOrder, agentsHidden, agentsShown, usageOrder
         case otel, fx
         case disabledModels, gatewayMode, requestArchive, requestArchiveLocal
-        case mtls, mtlsCerts, mtlsError, mtlsSaved, joinOn, configBlocked, publicURL, onNetwork
+        case mtls, mtlsCerts, mtlsError, mtlsSaved, joinOn, configBlocked, publicURL, onNetwork, addrEnv
         case visionModels, visionMissing, visionEffort, visionEfforts, visionEffortNow
         case imageGen, imageGenAuto, imageGenMissing, imageGenModels
         case videoGen, videoGenAuto, videoGenMissing, videoGenModels
@@ -769,7 +775,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case memberModel, noLoopGuard, claudeLeanPrompt, claudePrintMode, claudeRunsMost
         case mcpTelemetry, contextCap, contextCapAll, pluginPagesFolded, agentsHere, gatewayOn, gatewayWhy, gatewayPaused
         case codexAsyncCompact, codexAsyncCompactPercent, codexAutoReset, codexResetLead, codexServiceTier
-        case codexTitles, codexDescriptions, codexPredictions, codexAutoReview, codexClient, codexOpen
+        case codexTitles, codexDescriptions, codexPredictions, codexSmallModel, codexAutoReview, codexClient, codexOpen
         case codexWarmAt, codexWarmed, claudeWarmed, claudeWarmAtOf, codexImages, orcaCodexAsTUI, codexAsyncApp
         case claudeCodeNoDownload, claudeCodeKept, pickerTiersHidden
         case codexUsers, claudeUsers, desktopIsolatedClaude, desktopLongest

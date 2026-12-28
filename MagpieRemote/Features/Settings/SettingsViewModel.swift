@@ -126,6 +126,11 @@ final class SettingsViewModel {
         await setCodexSideJob(client: client, path: "/api/settings/codex-predictions", model: model)
     }
 
+    /// Codex 记忆/建议小模型替代项（`POST /api/settings/codex-small`）。
+    func setCodexSmallModel(client: MagpieAPIClient, model: String) async {
+        await setCodexSideJob(client: client, path: "/api/settings/codex-small", model: model)
+    }
+
     /// Codex 自动审查模型（`POST /api/settings/codex-auto-review`）。
     func setCodexAutoReview(client: MagpieAPIClient, model: String) async {
         await setCodexSideJob(client: client, path: "/api/settings/codex-auto-review", model: model)
@@ -1332,6 +1337,11 @@ final class SettingsViewModel {
         struct Res: Decodable { let text: String? }
         let res = try? await client.send(Endpoint.post("/api/davsync/setup-text"), as: Res.self)
         return res?.text
+    }
+
+    /// 设置本机在云端保留的用量天数（`POST /api/davsync/usage-days`：`90` / `365` / `-1` 全部，`#8034`）。
+    func setDavSyncUsageDays(client: MagpieAPIClient, days: Int) async -> DavSyncStatusDTO? {
+        await postDavSync(client: client, action: "usage-days", body: ["days": days])
     }
 
     // MARK: - v0.1.6236 → v0.1.6760 新增设置与诊断接口

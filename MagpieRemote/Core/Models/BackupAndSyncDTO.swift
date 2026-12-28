@@ -122,6 +122,8 @@ struct DavSyncStatusDTO: Codable, Sendable, Hashable {
     var agentFiles: Bool?
     var auto: Int?
     var followServer: Bool?
+    /// 本机在云端保留的用量天数（`90` / `365` / `-1` 表示全部，`#8034`）。
+    var usageDays: Int?
     var last: String?
     var error: String?
     var notice: DavSyncNoticeDTO?
@@ -132,7 +134,7 @@ struct DavSyncStatusDTO: Codable, Sendable, Hashable {
         case on, kind, url, user, passwordSet, passphraseSet, endpoint, region, pathStyle, userAgent, branch
         case container, accountKey, keys, agents, library, skills, mcp, memory, providers, settings
         case profiles, usage, sessionTitles, titlesLeft, artifacts, artifactsSaid, signIns, pluginsStay
-        case agentFiles, auto, followServer, last, error, notice, undo, applied
+        case agentFiles, auto, followServer, usageDays, last, error, notice, undo, applied
     }
 
     init(from decoder: Decoder) throws {
@@ -169,6 +171,7 @@ struct DavSyncStatusDTO: Codable, Sendable, Hashable {
         self.agentFiles = try? c.decodeIfPresent(Bool.self, forKey: .agentFiles)
         self.auto = try? c.decodeIfPresent(Int.self, forKey: .auto)
         self.followServer = try? c.decodeIfPresent(Bool.self, forKey: .followServer)
+        self.usageDays = try? c.decodeIfPresent(Int.self, forKey: .usageDays)
         self.last = try? c.decodeIfPresent(String.self, forKey: .last)
         self.error = try? c.decodeIfPresent(String.self, forKey: .error)
         self.notice = try? c.decodeIfPresent(DavSyncNoticeDTO.self, forKey: .notice)

@@ -34,9 +34,19 @@
 - **流畅跟手** — `@Observable` 单向数据流配合分层渲染，120Hz ProMotion 下长列表滚动依然稳定。
 - **安全纯净** — 零第三方依赖；Web Key 与密码保存在系统 Keychain，网络访问仅用原生 `URLSession`。
 
-## 🆕 v0.7.0 更新速览
+## 🆕 最新上游同步（`v0.1.7899`）
 
-同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7217` → `v0.1.7753`**：
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`**（基于已包含 `v0.1.7754`–`v0.1.7770` 的 `v0.7.1`）：
+
+- **路由组 `ruleOnly`**：支持解码 `GroupDTO.ruleOnly`（仅由规则命中的成员模型），并在成员重排与编辑保存（`GroupSaveRequest`）时无损保留。
+- **结构化占用拒绝解析（`used`）**：`MagpieAPIClient` 同时兼容新版 `used` 与旧版 `why` 错误信封，`UnremovedProviderDTO` 新增 `used`，`GroupInUsePlaceDTO` 支持拼接 `in` 设置路径面包屑（如 `Settings › Models › ...`）。
+- **Codex 小模型替代与独立关闭视频生成**：新增 `SettingsDTO.codexSmallModel` 及 `POST /api/settings/codex-small` 设置项选择器，并覆盖 `videoGen = "off"` 解码校验。
+- **云端同步用量保留时长**：新增 `DavSyncStatusDTO.usageDays` 及 `POST /api/davsync/usage-days` 选择器（90 天 / 1 年 / 全部）。
+- **Agent、配额、`MAGPIE_ADDR` 与插件风险**：补充 `AgentDTO.menuLive` 与 `FieldDTO.wire`（适配 Pi Roam）、`QuotaItemDTO.sharedBalance` / `maybeShared` / `creditsPool`、`SettingsDTO.addrEnv`，以及 `PluginListingDTO` 的 Xingchi（星驰）封号风险识别。
+
+## v0.7.0 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7217` → `v0.1.7753`**（随后的 `v0.7.1` 已包含 `v0.1.7754`–`v0.1.7770`）：
 
 - **修复 iPhone 底部搜索栏与 Tab 栏重叠（#9）**：重构 `MagpieCompactShellController`，将各页面容器直接托管在 `UITabBarController` 内并在固定/更多槽位间复用 `UIHostingController` 实例，修复 Library、Sessions 等根页面的 `.searchable` 搜索栏与浮动 Liquid Glass `UITabBar` 重叠问题。
 - **路由组共享管理与占用保护**：支持复制管理令牌、自动接收更新开关与「用本机覆盖」（`over`）；删除被设置占用的路由组时解析结构化 `GroupInUse` 占用位置；`GroupSaveRequest` 自动省略空 `weights` / `weightTenths`；导入预览补齐 `serves`/`of`、`models`、`unnamed` 与 `was → to` 变更摘要。
