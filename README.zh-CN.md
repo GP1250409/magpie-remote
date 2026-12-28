@@ -34,7 +34,7 @@
 - **流畅跟手** — `@Observable` 单向数据流配合分层渲染，120Hz ProMotion 下长列表滚动依然稳定。
 - **安全纯净** — 零第三方依赖；Web Key 与密码保存在系统 Keychain，网络访问仅用原生 `URLSession`。
 
-## 🆕 最新上游同步（`v0.1.7899`）
+## v0.7.2 更新速览
 
 同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`**（基于已包含 `v0.1.7754`–`v0.1.7770` 的 `v0.7.1`）：
 

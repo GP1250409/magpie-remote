@@ -122,6 +122,44 @@ enum WhatsNewCatalog {
     static func allReleases() -> [WhatsNewRelease] {
         [
             WhatsNewRelease(
+                version: "0.7.2",
+                releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.7.2")!,
+                features: [
+                    WhatsNewFeature(
+                        id: "0.7.2-groups-ruleonly-used",
+                        symbolName: "square.stack.3d.up.badge.a.fill",
+                        accentColor: .indigo,
+                        title: String(localized: "路由组 ruleOnly 保留与占用拒绝路径"),
+                        summary: String(localized: "同步上游 yetone/magpie v0.1.7771–v0.1.7899：支持解码 GroupDTO.ruleOnly 并在成员重排与保存时无损保留；删除占用拒绝同时兼容新版 used 与旧版 why，补齐 UnremovedProviderDTO.used 与设置路径面包屑。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.2-codex-small-video-off",
+                        symbolName: "slider.horizontal.3",
+                        accentColor: .teal,
+                        title: String(localized: "Codex 小模型替代与独立关闭视频生成"),
+                        summary: String(localized: "设置页新增 Codex 小模型替代选择器（POST /api/settings/codex-small），兼容独立关闭视频生成（videoGen = \"off\"）与环境变量监听地址字段（addrEnv）。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.2-davsync-usage-days",
+                        symbolName: "icloud.and.arrow.up.fill",
+                        accentColor: .blue,
+                        title: String(localized: "云端同步用量保留时长"),
+                        summary: String(localized: "云端同步设置新增用量保留时长选择器（POST /api/davsync/usage-days），支持按 90 天、1 年或全部管理本机在云端保留的用量记录。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.2-agents-quotas-xingchi-risk",
+                        symbolName: "shield.lefthalf.filled",
+                        accentColor: .orange,
+                        title: String(localized: "Pi Roam 字段、共享配额与插件风险识别"),
+                        summary: String(localized: "适配 AgentDTO.menuLive 与 FieldDTO.wire；QuotaItemDTO 新增 sharedBalance、maybeShared 与 creditsPool 字段；插件列表新增 Xingchi（星驰）已知包及包名包含 xingchi 的封号风险提示。"),
+                        platform: .all
+                    ),
+                ]
+            ),
+            WhatsNewRelease(
                 version: "0.7.0",
                 releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.7.0")!,
                 features: [

@@ -34,7 +34,7 @@
 - **Smooth and responsive** — `@Observable` unidirectional data flow with layered rendering; long lists stay stable at 120Hz ProMotion.
 - **Secure and clean** — zero third-party dependencies; Web Keys and passwords live in the system Keychain, and networking uses native `URLSession`.
 
-## 🆕 Latest Upstream Parity (`v0.1.7899`)
+## v0.7.2 Highlights
 
 Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`** (on top of `v0.7.1`, which already included `v0.1.7754`–`v0.1.7770`):
 
