@@ -34,7 +34,47 @@
 - **流畅跟手** — `@Observable` 单向数据流配合分层渲染，120Hz ProMotion 下长列表滚动依然稳定。
 - **安全纯净** — 零第三方依赖；Web Key 与密码保存在系统 Keychain，网络访问仅用原生 `URLSession`。
 
-## 🆕 v0.5.0 更新速览
+## v0.7.3 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7900` → `v0.1.7940`**（自 `v0.1.7899`，共 39 个正式 Release / 113 个提交）：
+
+- **Codex 压缩触发点模型（`codexAsyncAt`）**：新增 `CodexAsyncPointsDTO` 与 `SettingsDTO.codexAsyncAt`，兼容后台/常规压缩触发点、推荐百分比与配置覆盖来源字段。
+- **仅切换模式换号顺序（`switchNext`）**：`ProviderDTO` 新增 `switchNext` 并接入 `POST /api/provider/switchnext`，Codex / Claude 仅切换模式下支持在「列表顺序」与「最先重置」之间切换。
+- **插件漏洞安全版本提示（`safeFrom`）**：`PluginEntryDTO` 新增 `safeFrom`，插件详情页在存在漏洞且已暂停转发请求时显示升级提醒横幅。
+- **可选内置插件元数据（`optional` / `about`）**：`BuiltinPluginDTO` 补齐 `optional` 与 `about` 字段，兼容 Skydive 等按需安装的可选内置插件。
+
+## v0.7.2 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`**（基于已包含 `v0.1.7754`–`v0.1.7770` 的 `v0.7.1`）：
+
+- **路由组 `ruleOnly`**：支持解码 `GroupDTO.ruleOnly`（仅由规则命中的成员模型），并在成员重排与编辑保存（`GroupSaveRequest`）时无损保留。
+- **结构化占用拒绝解析（`used`）**：`MagpieAPIClient` 同时兼容新版 `used` 与旧版 `why` 错误信封，`UnremovedProviderDTO` 新增 `used`，`GroupInUsePlaceDTO` 支持拼接 `in` 设置路径面包屑（如 `Settings › Models › ...`）。
+- **Codex 小模型替代与独立关闭视频生成**：新增 `SettingsDTO.codexSmallModel` 及 `POST /api/settings/codex-small` 设置项选择器，并覆盖 `videoGen = "off"` 解码校验。
+- **云端同步用量保留时长**：新增 `DavSyncStatusDTO.usageDays` 及 `POST /api/davsync/usage-days` 选择器（90 天 / 1 年 / 全部）。
+- **Agent、配额、`MAGPIE_ADDR` 与插件风险**：补充 `AgentDTO.menuLive` 与 `FieldDTO.wire`（适配 Pi Roam）、`QuotaItemDTO.sharedBalance` / `maybeShared` / `creditsPool`、`SettingsDTO.addrEnv`，以及 `PluginListingDTO` 的 Xingchi（星驰）封号风险识别。
+
+## v0.7.0 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7217` → `v0.1.7753`**（随后的 `v0.7.1` 已包含 `v0.1.7754`–`v0.1.7770`）：
+
+- **修复 iPhone 底部搜索栏与 Tab 栏重叠（#9）**：重构 `MagpieCompactShellController`，将各页面容器直接托管在 `UITabBarController` 内并在固定/更多槽位间复用 `UIHostingController` 实例，修复 Library、Sessions 等根页面的 `.searchable` 搜索栏与浮动 Liquid Glass `UITabBar` 重叠问题。
+- **路由组共享管理与占用保护**：支持复制管理令牌、自动接收更新开关与「用本机覆盖」（`over`）；删除被设置占用的路由组时解析结构化 `GroupInUse` 占用位置；`GroupSaveRequest` 自动省略空 `weights` / `weightTenths`；导入预览补齐 `serves`/`of`、`models`、`unnamed` 与 `was → to` 变更摘要。
+- **Library 安全警告确认、原生插件扫描与局域网作品**：市场安装技能或 Claude 插件遇到新安全警告时弹出二次确认（携带 `seen` 重试）；安全扫描新增原生已安装插件（`GET /api/library/check/found-plugins`）；Bili 设置支持移除失效摘要模型；Artifacts 新增局域网分享开关与可复制地址。
+- **会话标签、账本筛选分页与额度设置**：会话管理支持新建与切换跨电脑同步标签并停止查询无效 `effort` 分段；用量账本支持按电脑（`remotes`）与标签筛选及任意页跳转；设置新增 Claude 额度读取时机、额度卡片列数、每日签到失败通知与「使用积分」显隐选项。
+- **提供商、Gateway、路由与云同步**：提供商「Agent 列表展示」升级为三态（全部模型 / 隐藏已在组内的 / 仅通过路由组）；Gateway 密钥新增用量分享权限（`USAGE`）；路由候选展示并发已满、预计释放与 `Persistent` 标记；云同步新增脱敏会话标题与 Artifacts 同步开关及 `pluginsStay` 提示。
+- **基线合并（`v0.1.7217` → `v0.1.7577`）**：包含 `servedCheck` `Int`/`Bool` 兼容、`DavSyncStatusDTO.notice` 对象解码、`POST /api/backup/look` 备份插件确认流、三态休眠策略、`onlyAgents`、`Keep pace`、xAI `unrest`、按 Key 推理档/Skydive 配额、跨 Agent「全部」会话视图、自定义同步 `User-Agent` 与插件封号风险标记。
+
+## v0.6.0 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.6760` → `v0.1.7217`**：
+
+- **小数权重兼容与提供商控制**：将 `accountWeights` / `weight` 升级为 `Double`（支持 `0.1` 精度，避免解码失败），新增 `streamOnly`（仅流式）、`replayReasoning`（回放推理过程）、`balanceEvery`（余额刷新间隔）与 OpenAI `decisions` 端点配置。
+- **脱敏总开关与按 Agent 覆盖**：新增全局脱敏总开关（`maskingOff`）、新建路由组默认脱敏（`redactNewGroups`）、`codexDaybreak` 策略、NFS/SMB 网络文件系统风险提示（`netfs`）、按 Agent 覆盖脱敏（`POST /api/settings/agent-redact`）与 `/api/masking/seen` 白名单筛选。
+- **插件恶意包阻断与闲置保留**：醒目展示上游 GHSA 恶意软件阻断公告与链接（`plugin.Malware`），闲置插件横幅支持一键「保留」（`batch-keep`）不再提醒。
+- **Artifacts Phase 12 与共享 ACL**：支持图标、文件夹、置顶/归档、数据库与资源占用展示/清空、复制副本、新建/导入作品、自建共享站点配置及共享权限 ACL、邀请链接与审批管理。
+- **远程路由、库扫描与新图标**：补充 Remote magpie `remote-route` / `remote-plan` 接口、Gateway 取消勾选模型标记、Library 外部技能/MCP 安全扫描与指令预览，以及 `delta`、`magnitude`、`packyapi`、`strata` 4 枚矢量图标。
+
+## v0.5.0 更新速览
 
 同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.6236` → `v0.1.6760`**：
 

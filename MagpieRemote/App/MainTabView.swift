@@ -182,6 +182,11 @@ final class TabStore {
         AppPage.allCases.filter { $0 != .more && !pinnedTabs.contains($0) }
     }
 
+    /// 启动默认落地的页面：优先打开用户自定义底栏的第一个固定标签。
+    var initialPage: AppPage {
+        pinnedTabs.first ?? .agents
+    }
+
     func pinTab(_ page: AppPage) {
         guard page != .more else { return }
         guard !pinnedTabs.contains(page) else { return }
@@ -223,6 +228,7 @@ struct MainTabView: View {
     @State private var showingCustomizationSheet = false
 
     /// DEBUG 联调：`MAGPIE_DEV_TAB=providers` 等直接打开某页用于截图核对。
+    @MainActor
     private static var initialPage: AppPage {
         #if DEBUG || targetEnvironment(simulator)
         if let raw = ProcessInfo.processInfo.environment["MAGPIE_DEV_TAB"],
@@ -231,7 +237,7 @@ struct MainTabView: View {
             return page
         }
         #endif
-        return .agents
+        return TabStore.shared.initialPage
     }
 
     private static var openMoreOnLaunch: Bool {
@@ -248,6 +254,11 @@ struct MainTabView: View {
                 compactTabs
             } else {
                 regularTabs
+            }
+        }
+        .onChange(of: tabStore.pinnedTabs) { oldTabs, newTabs in
+            if oldTabs.contains(compactSelection), !newTabs.contains(compactSelection) {
+                compactSelection = newTabs.first ?? .agents
             }
         }
         .sheet(isPresented: $showingCustomizationSheet) {

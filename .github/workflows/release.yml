@@ -123,18 +123,27 @@ jobs:
           elif [[ -n "${{ inputs.version_name }}" ]]; then
             VERSION="${{ inputs.version_name }}"
           else
-            # Main pushes publish a new patch release based on the latest v* tag.
-            LATEST_TAG="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
+            # Main pushes publish the higher of project.yml MARKETING_VERSION and latest v* tag + 1 patch.
+            PROJECT_VERSION="$(awk '/MARKETING_VERSION:/ {gsub(/"/, "", $2); print $2; exit}' project.yml)"
+            LATEST_TAG="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1 || true)"
+            NEXT_TAG_VERSION=""
             if [[ -n "$LATEST_TAG" ]]; then
               BASE="${LATEST_TAG#v}"
               if [[ "$BASE" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
-                VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+                NEXT_TAG_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
               else
-                VERSION="$BASE"
+                NEXT_TAG_VERSION="$BASE"
               fi
-            else
-              VERSION="$(awk '/MARKETING_VERSION:/ {gsub(/"/, "", $2); print $2; exit}' project.yml)"
             fi
+            VERSION="$(python3 - "$PROJECT_VERSION" "$NEXT_TAG_VERSION" <<'PY'
+          import re, sys
+          def parse(v):
+              m = re.match(r'^(\d+)\.(\d+)\.(\d+)', (v or '').strip())
+              return tuple(int(x) for x in m.groups()) if m else (-1, -1, -1)
+          cands = [v.strip() for v in sys.argv[1:] if v.strip()]
+          print(max(cands, key=parse) if cands else "")
+          PY
+          )"
           fi
           if [[ -z "$VERSION" ]]; then
             echo "Could not resolve a release version" >&2

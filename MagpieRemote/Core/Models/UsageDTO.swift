@@ -76,6 +76,12 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
     var user: String?
     var icon: String?
     var balance: String?
+    /// 与同账号其他 Key 共享同一余额时，首个展示该余额的卡片名称（`#4413`）。
+    var sharedBalance: String?
+    /// 可能与其他卡片共享同一账号余额，汇总时不应重复相加（`#4413`）。
+    var maybeShared: Bool?
+    /// 多个 ChatGPT 账号共享同一个 Workspace 积分池时的首个卡片名称。
+    var creditsPool: String?
     var readError: String?
     var windows: [QuotaWindowDTO]?
     var actions: [QuotaActionDTO]?
@@ -133,9 +139,7 @@ struct QuotaItemDTO: Codable, Sendable, Identifiable, Hashable {
             return numStr
         }
 
-        /// upstream `usage.QuotaWindow.Used` is already a 0–100 percentage
-        /// (server clamps it, e.g. planquota.go `min(100, …)`), same as the
-        /// web console's `quotaFill`: no 0–1 rescaling.
+        /// 上游 `QuotaWindow.Used` 已是 0–100 百分比（部分上游未裁剪，如 `readZhipuPlan`），与 Web 控制台 `to100` 一致，不做 0–1 缩放。
         var percentUsed: Double {
             guard let used else { return 0.0 }
             return min(max(used, 0.0), 100.0)
@@ -446,6 +450,9 @@ struct UsageLedgerDTO: Codable, Sendable {
     var speeds: [UsageModelSpeedDTO]?
     var providerSpeeds: [UsageProviderSpeedDTO]?
     var tools: [UsageToolCallsDTO]?
+    /// 远端 magpie 计算机状态（`#6211`）与会话标签汇总。
+    var remotes: [UsageRemoteStateDTO]?
+    var labels: [SessionLabelCountDTO]?
 
     enum CodingKeys: String, CodingKey {
         case rows, total, offset, bucket, day, period
@@ -455,8 +462,20 @@ struct UsageLedgerDTO: Codable, Sendable {
         case cost, unpriced, agents, providers, accounts, callerKeys
         case speeds
         case providerSpeeds = "provider_speeds"
-        case tools
+        case tools, remotes, labels
     }
+}
+
+struct UsageRemoteStateDTO: Codable, Sendable, Identifiable, Hashable {
+    var provider: String
+    var name: String
+    var key: String?
+    var computer: String?
+    var state: String
+    var at: String?
+    var reading: Bool?
+
+    var id: String { provider }
 }
 
 struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
@@ -493,6 +512,8 @@ struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
     var callerKeyLabel: String?
     var access: String?
     var canceled: Bool?
+    var labels: [String]?
+    var title: String?
 
     var id: String {
         "\(routeId ?? 0)-\(time ?? "")-\(model ?? "")-\(input ?? 0)"
@@ -551,6 +572,7 @@ struct UsageLedgerRowDTO: Codable, Sendable, Identifiable {
         case ttft = "ttft_ms"
         case source
         case callerKeyId, callerKeyLabel, access, canceled
+        case labels, title
     }
 }
 
@@ -619,6 +641,7 @@ struct SpendCapCardDTO: Codable, Sendable, Identifiable, Hashable {
     var amount: Double?
     var currency: String?
     var spent: Double?
+    var used: Int64?
     var reset: String?
     var held: Bool?
     var unknown: Bool?
@@ -665,6 +688,32 @@ struct UsageAccountDTO: Codable, Sendable, Identifiable {
     var providers: [String]?
 
     var displayName: String { (name?.isEmpty == false ? name! : id) }
+}
+
+/// `GET /api/usage/quotas/history` 单账号配额历史（upstream `provider.QuotaHistory`）。
+struct QuotaHistoryDTO: Codable, Sendable, Identifiable, Hashable {
+    var provider: String
+    var user: String?
+    var lines: [QuotaHistoryLineDTO]?
+
+    var id: String { "\(provider)-\(user ?? "")" }
+}
+
+struct QuotaHistoryLineDTO: Codable, Sendable, Identifiable, Hashable {
+    var name: String
+    var points: [QuotaHistoryPointDTO]?
+
+    var id: String { name }
+}
+
+struct QuotaHistoryPointDTO: Codable, Sendable, Hashable {
+    var at: String?
+    var left: Double?
+
+    /// 上游 `QuotaPoint.Left` 已是 0–100 剩余百分比，直接裁剪，不做 0–1 缩放。
+    var percentLeft: Double? {
+        left.map { min(max($0, 0.0), 100.0) }
+    }
 }
 
 // MARK: - Heatmap
