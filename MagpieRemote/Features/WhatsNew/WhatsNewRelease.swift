@@ -122,6 +122,44 @@ enum WhatsNewCatalog {
     static func allReleases() -> [WhatsNewRelease] {
         [
             WhatsNewRelease(
+                version: "0.7.3",
+                releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.7.3")!,
+                features: [
+                    WhatsNewFeature(
+                        id: "0.7.3-codex-async-points",
+                        symbolName: "gauge.with.dots.needle.33percent",
+                        accentColor: .indigo,
+                        title: String(localized: "Codex 压缩触发点模型同步"),
+                        summary: String(localized: "同步上游 yetone/magpie v0.1.7900–v0.1.7940：新增 CodexAsyncPointsDTO 与 SettingsDTO.codexAsyncAt 字段，完整兼容后台与常规压缩触发点及推荐比例信息。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.3-provider-switch-next",
+                        symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90",
+                        accentColor: .purple,
+                        title: String(localized: "仅切换模式下优先选择最先重置账号"),
+                        summary: String(localized: "ProviderDTO 新增 switchNext 并接入 POST /api/provider/switchnext，Codex / Claude 仅切换登录时可在“列表顺序”与“最先重置”之间切换。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.3-plugin-safe-from",
+                        symbolName: "exclamationmark.shield.fill",
+                        accentColor: .orange,
+                        title: String(localized: "插件漏洞安全版本提示"),
+                        summary: String(localized: "PluginEntryDTO 新增 safeFrom 字段，详情页对已暂停转发请求的存在漏洞版本显示更新提示横幅，引导升级至安全版本。"),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "0.7.3-builtin-optional-about",
+                        symbolName: "puzzlepiece.extension.fill",
+                        accentColor: .teal,
+                        title: String(localized: "可选内置插件元数据兼容"),
+                        summary: String(localized: "BuiltinPluginDTO 新增 optional 与 about 字段，兼容 Skydive 等按需安装的可选内置插件响应结构。"),
+                        platform: .all
+                    ),
+                ]
+            ),
+            WhatsNewRelease(
                 version: "0.7.2",
                 releaseNotesURL: URL(string: "https://github.com/zxfccmm4/magpie-remote/releases/tag/v0.7.2")!,
                 features: [

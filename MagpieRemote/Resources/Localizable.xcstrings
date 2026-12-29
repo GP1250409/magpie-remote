@@ -150397,6 +150397,526 @@
           }
         }
       }
+    },
+    "Codex 压缩触发点模型同步": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex-Komprimierungspunkte synchronisiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex compaction point model"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 圧縮開始点モデルを同期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 압축 시작점 모델 동기화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 压缩触发点模型同步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 壓縮觸發點模型同步"
+          }
+        }
+      }
+    },
+    "同步上游 yetone/magpie v0.1.7900–v0.1.7940：新增 CodexAsyncPointsDTO 与 SettingsDTO.codexAsyncAt 字段，完整兼容后台与常规压缩触发点及推荐比例信息。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisiert mit yetone/magpie v0.1.7900–v0.1.7940: Ergänzt CodexAsyncPointsDTO und SettingsDTO.codexAsyncAt für Hintergrund- und normale Komprimierungsschwellen sowie empfohlene Anteile."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced with yetone/magpie v0.1.7900–v0.1.7940: adds CodexAsyncPointsDTO and SettingsDTO.codexAsyncAt for background and normal compaction thresholds and recommended shares."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yetone/magpie v0.1.7900–v0.1.7940 に同期：CodexAsyncPointsDTO と SettingsDTO.codexAsyncAt を追加し、バックグラウンド・通常圧縮の開始点と推奨割合に対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yetone/magpie v0.1.7900–v0.1.7940 동기화: CodexAsyncPointsDTO 및 SettingsDTO.codexAsyncAt를 추가해 백그라운드/일반 압축 시점과 권장 비율을 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步上游 yetone/magpie v0.1.7900–v0.1.7940：新增 CodexAsyncPointsDTO 与 SettingsDTO.codexAsyncAt 字段，完整兼容后台与常规压缩触发点及推荐比例信息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步上游 yetone/magpie v0.1.7900–v0.1.7940：新增 CodexAsyncPointsDTO 與 SettingsDTO.codexAsyncAt 欄位，完整相容背景與常規壓縮觸發點及建議比例資訊。"
+          }
+        }
+      }
+    },
+    "仅切换模式下优先选择最先重置账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuerst zurückgesetztes Konto bevorzugen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefer soonest-resetting account when switching"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切替専用モードでリセットが早いアカウントを優先"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환 전용 모드에서 가장 먼저 초기화되는 계정 우선"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅切换模式下优先选择最先重置账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅切換模式下優先選擇最先重設帳號"
+          }
+        }
+      }
+    },
+    "ProviderDTO 新增 switchNext 并接入 POST /api/provider/switchnext，Codex / Claude 仅切换登录时可在“列表顺序”与“最先重置”之间切换。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergänzt ProviderDTO.switchNext und POST /api/provider/switchnext, sodass Codex / Claude im Modus „Nur wechseln“ zwischen Listenreihenfolge und zuerst zurückgesetztem Konto wählen können."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds ProviderDTO.switchNext and POST /api/provider/switchnext so Codex and Claude can choose between list order and soonest reset in Only-switch mode."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProviderDTO.switchNext と POST /api/provider/switchnext を追加し、Codex / Claude の切替専用モードで「リスト順」と「最も早くリセット」を選べるようになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProviderDTO.switchNext와 POST /api/provider/switchnext를 추가해 Codex / Claude 전환 전용 모드에서 목록 순서와 가장 먼저 초기화 우선 중 선택할 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProviderDTO 新增 switchNext 并接入 POST /api/provider/switchnext，Codex / Claude 仅切换登录时可在“列表顺序”与“最先重置”之间切换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ProviderDTO 新增 switchNext 並接入 POST /api/provider/switchnext，Codex / Claude 僅切換登入時可在「清單順序」與「最先重設」之間切換。"
+          }
+        }
+      }
+    },
+    "插件漏洞安全版本提示": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweis zur sicheren Plugin-Version"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin vulnerability safe-version notice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラグイン脆弱性の安全バージョン案内"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플러그인 취약점 안전 버전 안내"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插件漏洞安全版本提示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外掛漏洞安全版本提示"
+          }
+        }
+      }
+    },
+    "PluginEntryDTO 新增 safeFrom 字段，详情页对已暂停转发请求的存在漏洞版本显示更新提示横幅，引导升级至安全版本。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergänzt PluginEntryDTO.safeFrom und zeigt auf der Detailseite ein Warnbanner für verwundbare Versionen an, an die magpie keine Anfragen mehr weiterleitet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds PluginEntryDTO.safeFrom and shows an update banner on plugin details when magpie pauses traffic to an unsafe version."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PluginEntryDTO.safeFrom を追加し、magpie が送信を停止した脆弱なバージョンに対して詳細画面で更新案内バナーを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PluginEntryDTO.safeFrom을 추가해 magpie가 요청 전달을 중지한 취약한 버전에 대해 상세 화면에 업데이트 안내 배너를 표시합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PluginEntryDTO 新增 safeFrom 字段，详情页对已暂停转发请求的存在漏洞版本显示更新提示横幅，引导升级至安全版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PluginEntryDTO 新增 safeFrom 欄位，詳情頁對已暫停轉發請求的存在漏洞版本顯示更新提示橫幅，引導升級至安全版本。"
+          }
+        }
+      }
+    },
+    "可选内置插件元数据兼容": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompatibilität für optionale integrierte Plugins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional built-in plugin metadata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オプション内蔵プラグインのメタデータ対応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택적 내장 플러그인 메타데이터 호환"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选内置插件元数据兼容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可選內建外掛中繼資料相容"
+          }
+        }
+      }
+    },
+    "BuiltinPluginDTO 新增 optional 与 about 字段，兼容 Skydive 等按需安装的可选内置插件响应结构。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergänzt optional und about in BuiltinPluginDTO für optionale integrierte Plugins wie Skydive."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds optional and about fields to BuiltinPluginDTO to support optional built-in plugins such as Skydive."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BuiltinPluginDTO に optional と about を追加し、Skydive などのオプション内蔵プラグインのレスポンス構造に対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BuiltinPluginDTO에 optional 및 about 필드를 추가해 Skydive 같은 선택적 내장 플러그인 응답 구조를 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BuiltinPluginDTO 新增 optional 与 about 字段，兼容 Skydive 等按需安装的可选内置插件响应结构。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BuiltinPluginDTO 新增 optional 與 about 欄位，相容 Skydive 等按需安裝的可選內建外掛回應結構。"
+          }
+        }
+      }
+    },
+    "切换目标账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch target"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切替先アカウント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환 대상 계정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换目标账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換目標帳號"
+          }
+        }
+      }
+    },
+    "仅切换模式下决定自动换号时优先选择的账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt im Modus „Nur wechseln“ fest, welches Konto beim automatischen Wechsel bevorzugt wird"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chooses which account auto-switching picks first in Only-switch mode"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切替専用モードで自動切替時に優先するアカウントを選びます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환 전용 모드에서 자동 전환 시 우선 선택할 계정을 지정합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅切换模式下决定自动换号时优先选择的账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅切換模式下決定自動換號時優先選擇的帳號"
+          }
+        }
+      }
+    },
+    "列表顺序": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listenreihenfolge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List order"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リスト順"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록 순서"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表顺序"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清單順序"
+          }
+        }
+      }
+    },
+    "最先重置": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuerst zurückgesetzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resets soonest"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最も早くリセット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가장 먼저 초기화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最先重置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最先重設"
+          }
+        }
+      }
+    },
+    "安全提示：当前版本存在已知漏洞，magpie 已暂停向其发送请求，请更新至 %@ 或更高版本。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherheitshinweis: Diese Version hat eine bekannte Schwachstelle. magpie sendet vorerst keine Anfragen mehr. Bitte auf %@ oder neuer aktualisieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security notice: this version has a known vulnerability. magpie paused sending requests until you update to %@ or newer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュリティ通知：このバージョンには既知の脆弱性があります。magpie はリクエスト送信を停止しています。%@ 以降に更新してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 안내: 이 버전에 알려진 취약점이 있습니다. magpie가 요청 전송을 일시 중지했으므로 %@ 이상으로 업데이트해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全提示：当前版本存在已知漏洞，magpie 已暂停向其发送请求，请更新至 %@ 或更高版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全提示：目前版本存在已知漏洞，magpie 已暫停向其發送請求，請更新至 %@ 或更高版本。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
