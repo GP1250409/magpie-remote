@@ -359,6 +359,9 @@ struct ProvidersView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button {
                             showingGroupsManager = true

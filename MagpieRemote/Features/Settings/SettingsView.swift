@@ -222,6 +222,9 @@ struct SettingsPageContent: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                MagpieServerSwitcherButton()
+            }
             ToolbarItem(placement: .primaryAction) {
                 if viewModel.isSaving {
                     ProgressView().controlSize(.small)

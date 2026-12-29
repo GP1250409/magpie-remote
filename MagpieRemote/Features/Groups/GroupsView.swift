@@ -212,6 +212,9 @@ struct GroupsView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button {
                             activeSheet = .smartCreate

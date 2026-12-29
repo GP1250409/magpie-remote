@@ -102,6 +102,9 @@ struct PluginsPageContent: View {
         .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                MagpieServerSwitcherButton()
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     modals.showingRuntimeSettings = true

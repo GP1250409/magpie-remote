@@ -179,3 +179,23 @@ struct ServerSwitcherSheet: View {
         }
     }
 }
+
+/// 通用左上角多服务器切换按钮：点击弹出 `ServerSwitcherSheet`，在任意主页面均可快速切换服务器实例。
+/// 当页面作为二级页面被推入导航栈（`magpieEmbeddedNavigation == true`）时自动隐藏，避免与返回按钮冲突。
+struct MagpieServerSwitcherButton: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.magpieEmbeddedNavigation) private var isEmbedded
+
+    var body: some View {
+        if !isEmbedded {
+            Button {
+                MagpieHaptics.light()
+                app.showingServerSwitcher = true
+            } label: {
+                MagpieLogoView(size: 22, showText: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "多服务器管理"))
+        }
+    }
+}

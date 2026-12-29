@@ -37,6 +37,9 @@ struct MoreView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showingCustomizationSheet = true

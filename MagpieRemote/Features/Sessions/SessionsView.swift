@@ -116,6 +116,9 @@ struct SessionsView: View {
                     .navigationTransition(.zoom(sourceID: session.id, in: zoomNamespace))
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button {
