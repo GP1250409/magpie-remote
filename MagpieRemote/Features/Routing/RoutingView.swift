@@ -78,6 +78,9 @@ struct RoutingView: View {
             .toolbar {
                 // 1. 账号脱敏遮蔽开关 (Web 1:1 Hide accounts)
                 ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         maskAccounts.toggle()
                         MagpieHaptics.light()

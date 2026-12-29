@@ -187,6 +187,9 @@ struct LibraryPageContent: View {
         )
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
+                MagpieServerSwitcherButton()
+            }
+            ToolbarItem(placement: .topBarLeading) {
                 LibraryToolbarMenu(
                     viewModel: viewModel,
                     tab: tab,

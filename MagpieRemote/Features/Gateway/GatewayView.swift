@@ -136,6 +136,9 @@ struct GatewayView: View {
             .navigationTitle(String(localized: "网关"))
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         activeModal = .createKey

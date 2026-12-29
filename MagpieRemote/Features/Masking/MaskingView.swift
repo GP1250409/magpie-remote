@@ -89,6 +89,9 @@ private struct MaskingPageContent: View {
         .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                MagpieServerSwitcherButton()
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     modals.showingTrySandbox = true

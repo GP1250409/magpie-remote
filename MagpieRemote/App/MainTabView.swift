@@ -264,6 +264,12 @@ struct MainTabView: View {
         .sheet(isPresented: $showingCustomizationSheet) {
             TabBarCustomizationSheet()
         }
+        .sheet(isPresented: Binding(
+            get: { app.showingServerSwitcher },
+            set: { app.showingServerSwitcher = $0 }
+        )) {
+            ServerSwitcherSheet()
+        }
     }
 
     // MARK: - iPhone（真原生 UITabBarController + 液态形变「更多」）
