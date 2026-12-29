@@ -59,6 +59,19 @@ final class TabShellTests: XCTestCase {
         XCTAssertEqual(ctx.defaults.string(forKey: ctx.key), "agents,sessions,library,providers")
     }
 
+    func testTabStoreInitialPageFollowsFirstPinnedTab() {
+        let defaultCtx = makeIsolatedStore()
+        defer { defaultCtx.cleanup() }
+        XCTAssertEqual(defaultCtx.store.initialPage, .agents)
+
+        let customCtx = makeIsolatedStore(initialRaw: "usage,providers,routing,settings")
+        defer { customCtx.cleanup() }
+        XCTAssertEqual(customCtx.store.initialPage, .usage)
+
+        customCtx.store.unpinTab(.usage)
+        XCTAssertEqual(customCtx.store.initialPage, .providers)
+    }
+
     func testSpring1DConvergesAndHandlesLargeDT() {
         var spring = MagpieSpring1D(value: 0, velocity: 0)
         for _ in 0..<240 {
