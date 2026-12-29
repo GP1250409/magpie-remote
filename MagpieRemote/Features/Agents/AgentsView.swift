@@ -18,12 +18,19 @@ struct AgentsView: View {
     @State private var showingCLIManager = false
     @State private var showingRemoteAgents = false
     @State private var showingAddClaudeFolder = false
-    @State private var showingServers = false
     @State private var navPath = NavigationPath()
     @State private var didPushInitialAgent = false
+    @State private var lastSyncedUsageVersion = 0
 
     private var agents: [AgentDTO] { app.state?.agents ?? [] }
     private var profiles: [ProfileDTO] { app.state?.profiles ?? [] }
+    private var panelQuotas: [QuotaItemDTO] {
+        let raw = app.sharedQuotas.isEmpty ? viewModel.quotas : app.sharedQuotas
+        return UsageViewModel.orderedQuotas(raw, by: app.state?.settings?.usageOrder)
+    }
+    private var panelUsageAgents: [UsageGroupDTO] {
+        app.sharedUsageAgents30d.isEmpty ? viewModel.usageAgents : app.sharedUsageAgents30d
+    }
 
     var body: some View {
         NavigationStack(path: $navPath) {
@@ -106,13 +113,13 @@ struct AgentsView: View {
                         .animation(.spring(response: 0.34, dampingFraction: 0.86), value: agents.map(\.id))
                     }
 
-                    if !viewModel.quotas.isEmpty {
+                    if !panelQuotas.isEmpty {
                         quotaPanel
                     }
                     if !viewModel.groups.isEmpty {
                         routingPanel
                     }
-                    if !viewModel.usageAgents.isEmpty {
+                    if !panelUsageAgents.isEmpty {
                         usagePanel
                     }
                 }
@@ -138,11 +145,11 @@ struct AgentsView: View {
             .refreshable {
                 await app.refresh()
                 if let client = app.client {
-                    await viewModel.loadPanels(client: client)
+                    await viewModel.loadPanels(client: client, app: app)
                     await viewModel.loadDrifts(client: client)
                 }
             }
-            .task {
+            .task(id: app.activeID) {
                 #if DEBUG || targetEnvironment(simulator)
                 if !didPushInitialAgent,
                    let id = ProcessInfo.processInfo.environment["MAGPIE_DEV_AGENT_ID"],
@@ -162,19 +169,28 @@ struct AgentsView: View {
                     }
                 }
                 #endif
-                if viewModel.quotas.isEmpty, let client = app.client {
-                    await viewModel.loadPanels(client: client)
+                if panelQuotas.isEmpty || panelUsageAgents.isEmpty, let client = app.client {
+                    lastSyncedUsageVersion = app.usageSyncVersion
+                    await viewModel.loadPanels(client: client, app: app)
+                }
+            }
+            .onAppear {
+                guard lastSyncedUsageVersion != app.usageSyncVersion, let client = app.client else { return }
+                lastSyncedUsageVersion = app.usageSyncVersion
+                Task {
+                    await viewModel.loadUsageAgents30d(client: client, app: app)
+                }
+            }
+            .onChange(of: app.usageSyncVersion) { _, newVersion in
+                guard lastSyncedUsageVersion != newVersion, let client = app.client else { return }
+                lastSyncedUsageVersion = newVersion
+                Task {
+                    await viewModel.loadUsageAgents30d(client: client, app: app)
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingServers = true
-                    } label: {
-                        MagpieLogoView(size: 22, showText: false)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "多服务器管理"))
+                    MagpieServerSwitcherButton()
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -271,9 +287,6 @@ struct AgentsView: View {
             .sheet(isPresented: $showingAddClaudeFolder) {
                 ClaudeFolderAddSheet(viewModel: viewModel)
             }
-            .sheet(isPresented: $showingServers) {
-                ServerSwitcherSheet()
-            }
         }
     }
 
@@ -343,7 +356,7 @@ struct AgentsView: View {
 
     // MARK: - 配额面板
     private var quotaPanel: some View {
-        let displayedQuotas = Array(viewModel.quotas.prefix(6))
+        let displayedQuotas = Array(panelQuotas.prefix(6))
         let showLeft = app.state?.settings?.quotaLeft == true
         return VStack(alignment: .leading, spacing: 8) {
             MagpieSectionLabel(
@@ -469,7 +482,7 @@ struct AgentsView: View {
 
     // MARK: - 用量面板
     private var usagePanel: some View {
-        let agents = viewModel.usageAgents.sorted { $0.totalTokens > $1.totalTokens }
+        let agents = panelUsageAgents.sorted { $0.totalTokens > $1.totalTokens }
         return VStack(alignment: .leading, spacing: 8) {
             MagpieSectionLabel(
                 title: String(localized: "Agent 用量"),

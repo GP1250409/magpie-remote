@@ -72,6 +72,34 @@ final class TabShellTests: XCTestCase {
         XCTAssertEqual(customCtx.store.initialPage, .providers)
     }
 
+    func testAppModelSharedUsageSyncAndReset() throws {
+        let app = AppModel()
+        let quota = try JSONDecoder().decode(
+            QuotaItemDTO.self,
+            from: Data(#"{"provider":"antigravity","name":"Antigravity","windows":[{"name":"5 hours","used":12}]}"#.utf8)
+        )
+        let agentUsage = try JSONDecoder().decode(
+            UsageGroupDTO.self,
+            from: Data(#"{"id":"minis","name":"Minis","calls":10,"input":100,"output":50}"#.utf8)
+        )
+
+        app.syncQuotas([quota])
+        app.syncUsageAgents30d([agentUsage])
+        app.notifyUsageRefreshed()
+        app.showingServerSwitcher = true
+
+        XCTAssertEqual(app.sharedQuotas, [quota])
+        XCTAssertEqual(app.sharedUsageAgents30d.count, 1)
+        XCTAssertEqual(app.usageSyncVersion, 1)
+        XCTAssertTrue(app.showingServerSwitcher)
+
+        app.disconnect()
+        XCTAssertTrue(app.sharedQuotas.isEmpty)
+        XCTAssertTrue(app.sharedUsageAgents30d.isEmpty)
+        XCTAssertEqual(app.usageSyncVersion, 0)
+        XCTAssertFalse(app.showingServerSwitcher)
+    }
+
     func testSpring1DConvergesAndHandlesLargeDT() {
         var spring = MagpieSpring1D(value: 0, velocity: 0)
         for _ in 0..<240 {

@@ -72,23 +72,16 @@ final class AgentsViewModel {
     }
 
     // MARK: - 面板
-    func loadPanels(client: MagpieAPIClient) async {
+    func loadPanels(client: MagpieAPIClient, app: AppModel? = nil) async {
         isLoadingPanels = true
         defer { isLoadingPanels = false }
 
-        do {
-            let usage: UsageDTO = try await client.send(
-                .get("/api/usage", query: [URLQueryItem(name: "period", value: "30d")]),
-                as: UsageDTO.self,
-                timeout: 60
-            )
-            usageAgents = usage.agents ?? []
-        } catch {
-            // 用量面板失败不影响 Agents
-        }
+        await loadUsageAgents30d(client: client, app: app)
 
         do {
-            quotas = try await client.send(.get("/api/usage/quotas"), as: [QuotaItemDTO].self, timeout: 60)
+            let loadedQuotas = try await client.send(.get("/api/usage/quotas"), as: [QuotaItemDTO].self, timeout: 60)
+            quotas = loadedQuotas
+            app?.syncQuotas(loadedQuotas)
         } catch {
             // 配额面板失败不影响 Agents
         }
@@ -98,6 +91,22 @@ final class AgentsViewModel {
             groups = response.groups
         } catch {
             // 路由面板失败不影响 Agents
+        }
+    }
+
+    /// 单独刷新最近 30 天 Agent 用量汇总（供「用量」页刷新后即时联动）。
+    func loadUsageAgents30d(client: MagpieAPIClient, app: AppModel? = nil) async {
+        do {
+            let usage: UsageDTO = try await client.send(
+                .get("/api/usage", query: [URLQueryItem(name: "period", value: "30d")]),
+                as: UsageDTO.self,
+                timeout: 60
+            )
+            let agents = usage.agents ?? []
+            usageAgents = agents
+            app?.syncUsageAgents30d(agents)
+        } catch {
+            // 用量面板失败不影响 Agents
         }
     }
 
