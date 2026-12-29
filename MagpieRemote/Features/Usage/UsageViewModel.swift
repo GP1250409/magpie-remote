@@ -51,6 +51,8 @@ final class UsageViewModel {
     var isContextLoading = false
     var isSessionsLoading = false
     var errorMessage: String?
+    /// 每次 `/api/usage` 成功加载后递增，用于向全局状态广播刷新信号。
+    var lastUsageLoadID: Int = 0
 
     // 请求筛选
     var ledgerQuery = ""
@@ -88,6 +90,7 @@ final class UsageViewModel {
                 timeout: 60
             )
             self.usage = usage
+            self.lastUsageLoadID += 1
         } catch {
             errorMessage = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }

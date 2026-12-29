@@ -110,6 +110,10 @@ struct UsageView: View {
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    MagpieServerSwitcherButton()
+                }
+
                 // 1. 账号隐私打码开关 (与 Routing 统一)
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -304,6 +308,23 @@ struct UsageView: View {
             }
             .onDisappear {
                 viewModel.stopTraffic()
+            }
+            .onChange(of: viewModel.quotas) { _, newQuotas in
+                if !newQuotas.isEmpty {
+                    app.syncQuotas(newQuotas)
+                }
+            }
+            .onChange(of: viewModel.lastUsageLoadID) { _, _ in
+                if viewModel.period == "30d", let agents = viewModel.usage?.agents {
+                    app.syncUsageAgents30d(agents)
+                } else {
+                    app.notifyUsageRefreshed()
+                }
+            }
+            .onChange(of: app.sharedQuotas) { _, newQuotas in
+                if !newQuotas.isEmpty && newQuotas != viewModel.quotas {
+                    viewModel.quotas = newQuotas
+                }
             }
             .refreshable {
                 if let client = app.client {

@@ -17,6 +17,13 @@ final class AppModel {
     var phase: Phase = .idle
     var errorMessage: String?
     var isRefreshing = false
+    /// 全局共享的多服务器切换弹窗开关（任意主页面左上角小鸟按钮均可触发）。
+    var showingServerSwitcher = false
+    /// 跨页面共享的配额与最近 30 天 Agent 用量缓存，确保「用量」与「Agents」页刷新后即时双向同步。
+    var sharedQuotas: [QuotaItemDTO] = []
+    var sharedUsageAgents30d: [UsageGroupDTO] = []
+    /// 每次「用量」页完成一次数据刷新后递增，驱动 Agents 页后台同步 30 天用量摘要。
+    var usageSyncVersion: Int = 0
     /// 最近一次从 `/api/state` 或 `/api/settings` 获取到的有效 USD→CNY 汇率缓存。
     private(set) var cachedFXRate: Double?
 
@@ -89,6 +96,9 @@ final class AppModel {
         activeID = id
         activeName = name
         activeURL = url
+        sharedQuotas = []
+        sharedUsageAgents30d = []
+        usageSyncVersion = 0
 
         var tlsMaterial: ClientTLSMaterial?
         if let bundle = ClientCertificateStore.load(for: id.uuidString) {
@@ -152,6 +162,22 @@ final class AppModel {
         }
     }
 
+    /// 跨页面同步最新配额列表（「用量」页或「Agents」页刷新后立即通知另一方）。
+    func syncQuotas(_ quotas: [QuotaItemDTO]) {
+        guard sharedQuotas != quotas else { return }
+        sharedQuotas = quotas
+    }
+
+    /// 跨页面同步最近 30 天 Agent 用量汇总。
+    func syncUsageAgents30d(_ agents: [UsageGroupDTO]) {
+        sharedUsageAgents30d = agents
+    }
+
+    /// 通知订阅方用量统计已刷新（用于触发 Agents 页在后台同步最近 30 天用量）。
+    func notifyUsageRefreshed() {
+        usageSyncVersion += 1
+    }
+
     /// 本地按新顺序重排当前 `state.agents`，与 `/api/agents/arrange` 响应即时保持一致。
     func applyAgentOrder(_ order: [String]) {
         guard var current = state?.agents, !current.isEmpty else { return }
@@ -188,6 +214,10 @@ final class AppModel {
         activeURL = nil
         client = nil
         state = nil
+        sharedQuotas = []
+        sharedUsageAgents30d = []
+        usageSyncVersion = 0
+        showingServerSwitcher = false
         phase = .idle
         errorMessage = nil
         lastActiveID = nil
