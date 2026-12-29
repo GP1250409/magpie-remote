@@ -1883,6 +1883,43 @@ struct ProviderDetailView: View {
                                 }
                             )
                         )
+
+                        if provider.id == "codex" || provider.accountAgent == "codex" || isClaude {
+                            rowDivider
+                            HStack(spacing: 12) {
+                                Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(MagpieTheme.purple)
+                                    .frame(width: 28, height: 28)
+                                    .background(MagpieTheme.purple.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(String(localized: "切换目标账号"))
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(MagpieTheme.textPrimary)
+                                    Text(String(localized: "仅切换模式下决定自动换号时优先选择的账号"))
+                                        .font(.caption2)
+                                        .foregroundStyle(MagpieTheme.textSecondary)
+                                }
+                                Spacer(minLength: 8)
+                                Picker(
+                                    String(localized: "切换目标账号"),
+                                    selection: Binding(
+                                        get: { provider.switchNext ?? "" },
+                                        set: { next in
+                                            guard let client = app.client else { return }
+                                            Task { await activeVM.setSwitchNext(client: client, id: provider.id, switchNext: next) }
+                                        }
+                                    )
+                                ) {
+                                    Text(String(localized: "列表顺序")).tag("")
+                                    Text(String(localized: "最先重置")).tag("soonest")
+                                }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                        }
                     }
                 }
 

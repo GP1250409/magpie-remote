@@ -284,6 +284,8 @@ struct SettingsDTO: Codable, Sendable, Hashable {
     var codexImages: String?
     var orcaCodexAsTUI: Bool?
     var codexAsyncApp: Bool?
+    /// Codex 后台与常规压缩触发点诊断（`agent.CodexAsyncPoints`，仅开启后台压缩时返回）。
+    var codexAsyncAt: CodexAsyncPointsDTO?
     var claudeCodeNoDownload: Bool?
     var claudeCodeKept: Bool?
     var pickerTiersHidden: [String]?
@@ -665,6 +667,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         self.codexImages = try? container.decodeIfPresent(String.self, forKey: .codexImages)
         self.orcaCodexAsTUI = try? container.decodeIfPresent(Bool.self, forKey: .orcaCodexAsTUI)
         self.codexAsyncApp = try? container.decodeIfPresent(Bool.self, forKey: .codexAsyncApp)
+        self.codexAsyncAt = try? container.decodeIfPresent(CodexAsyncPointsDTO.self, forKey: .codexAsyncAt)
         self.claudeCodeNoDownload = try? container.decodeIfPresent(Bool.self, forKey: .claudeCodeNoDownload)
         self.claudeCodeKept = try? container.decodeIfPresent(Bool.self, forKey: .claudeCodeKept)
         self.pickerTiersHidden = try? container.decodeIfPresent([String].self, forKey: .pickerTiersHidden)
@@ -776,7 +779,7 @@ struct SettingsDTO: Codable, Sendable, Hashable {
         case mcpTelemetry, contextCap, contextCapAll, pluginPagesFolded, agentsHere, gatewayOn, gatewayWhy, gatewayPaused
         case codexAsyncCompact, codexAsyncCompactPercent, codexAutoReset, codexResetLead, codexServiceTier
         case codexTitles, codexDescriptions, codexPredictions, codexSmallModel, codexAutoReview, codexClient, codexOpen
-        case codexWarmAt, codexWarmed, claudeWarmed, claudeWarmAtOf, codexImages, orcaCodexAsTUI, codexAsyncApp
+        case codexWarmAt, codexWarmed, claudeWarmed, claudeWarmAtOf, codexImages, orcaCodexAsTUI, codexAsyncApp, codexAsyncAt
         case claudeCodeNoDownload, claudeCodeKept, pickerTiersHidden
         case codexUsers, claudeUsers, desktopIsolatedClaude, desktopLongest
         case usageAlert, balanceAlert, resetReminder, turnDoneAlert, maskAlert, dingtalkSet, serverChanSet, ntfyServer, ntfySet, ntfyTokenSet, notifyProblem
@@ -1441,6 +1444,18 @@ struct SkydivePrefsDTO: Codable, Sendable, Hashable {
     var folder: String?
     var seeComposer: Bool?
     var shortcut: String?
+}
+
+/// Codex 后台与常规压缩触发点（`agent.CodexAsyncPoints`）。
+struct CodexAsyncPointsDTO: Codable, Sendable, Hashable {
+    var model: String?
+    var async: Int?
+    var normal: Int?
+    var late: Bool?
+    var use: Int?
+    var small: Int?
+    var smallAt: Int?
+    var own: String?
 }
 
 /// 泛型宽容包装器，用于安全吞掉任意类型的未知数组元素

@@ -1955,4 +1955,78 @@ final class UpstreamParitySyncTests: XCTestCase {
         let normalPlugin = PluginListingDTO(packageName: "magpie-plugin-example", name: "Example")
         XCTAssertNil(normalPlugin.effectiveRiskNote)
     }
+
+    func testUpstream7900To7940ParityFields() throws {
+        // f307eba: SettingsDTO.codexAsyncAt (agent.CodexAsyncPoints)
+        let settingsJSON = Data(#"""
+        {
+          "codexAsyncCompact": true,
+          "codexAsyncAt": {
+            "model": "relay/big",
+            "async": 650000,
+            "normal": 272000,
+            "late": true,
+            "use": 19,
+            "small": 272000,
+            "smallAt": 51680,
+            "own": "features.async_compaction"
+          }
+        }
+        """#.utf8)
+        let settings = try JSONDecoder().decode(SettingsDTO.self, from: settingsJSON)
+        let points = try XCTUnwrap(settings.codexAsyncAt)
+        XCTAssertEqual(points.model, "relay/big")
+        XCTAssertEqual(points.async, 650000)
+        XCTAssertEqual(points.normal, 272000)
+        XCTAssertEqual(points.late, true)
+        XCTAssertEqual(points.use, 19)
+        XCTAssertEqual(points.small, 272000)
+        XCTAssertEqual(points.smallAt, 51680)
+        XCTAssertEqual(points.own, "features.async_compaction")
+
+        // 61e01fa: ProviderDTO.switchNext
+        let providerJSON = Data(#"""
+        {
+          "id": "codex",
+          "name": "Codex",
+          "switchOnly": true,
+          "autoSwitch": true,
+          "switchNext": "soonest"
+        }
+        """#.utf8)
+        let provider = try JSONDecoder().decode(ProviderDTO.self, from: providerJSON)
+        XCTAssertEqual(provider.switchOnly, true)
+        XCTAssertEqual(provider.autoSwitch, true)
+        XCTAssertEqual(provider.switchNext, "soonest")
+
+        // fd6da31: PluginEntryDTO.safeFrom
+        let pluginJSON = Data(#"""
+        {
+          "spec": "@magpie-community/opencode-agy-tui-auth",
+          "name": "agy-tui",
+          "version": "1.2.0",
+          "safeFrom": "1.2.3",
+          "error": "Update required"
+        }
+        """#.utf8)
+        let plugin = try JSONDecoder().decode(PluginEntryDTO.self, from: pluginJSON)
+        XCTAssertEqual(plugin.safeFrom, "1.2.3")
+        XCTAssertEqual(plugin.error, "Update required")
+
+        // 9b309b5: BuiltinPluginDTO.optional & about
+        let builtinJSON = Data(#"""
+        {
+          "id": "skydive",
+          "name": "Skydive",
+          "sub": "Task window",
+          "about": "Optional desktop task window",
+          "optional": true,
+          "on": false
+        }
+        """#.utf8)
+        let builtin = try JSONDecoder().decode(BuiltinPluginDTO.self, from: builtinJSON)
+        XCTAssertEqual(builtin.optional, true)
+        XCTAssertEqual(builtin.about, "Optional desktop task window")
+        XCTAssertEqual(builtin.on, false)
+    }
 }

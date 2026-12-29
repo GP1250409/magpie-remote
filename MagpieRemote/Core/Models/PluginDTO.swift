@@ -121,6 +121,8 @@ struct PluginEntryDTO: Codable, Sendable, Identifiable, Hashable {
     var riskNote: String?
     /// 恶意软件安全公告阻断标记（`plugin.Malware`）。
     var malware: PluginMalwareDTO?
+    /// 修复已知安全漏洞的最低安全版本；设置后 magpie 在更新前暂停向该插件转发请求。
+    var safeFrom: String?
     /// 供应商申请 API Key 的链接（部分订阅插件返回）。
     var keysUrl: String?
     var autoUpdated: PluginUpdatedDTO?
@@ -155,7 +157,7 @@ struct PluginEntryDTO: Codable, Sendable, Identifiable, Hashable {
         case spec, name, ownName, version, latest, icon, error, off, providers, tools
         case isGateway, isMiddleware, isAgent, isPage, isPrivacy, hooks, readsSkills
         case packageName = "package", serves, moved, commit, head, named
-        case gatewayOnly, middlewareOnly, inMagpieOnly, auto, autoWanted, pinned, idle, risk, riskNote, malware, keysUrl
+        case gatewayOnly, middlewareOnly, inMagpieOnly, auto, autoWanted, pinned, idle, risk, riskNote, malware, safeFrom, keysUrl
         case autoUpdated, clashes, panelReads
         case options, optionsExample
     }
@@ -441,6 +443,8 @@ struct BuiltinPluginDTO: Codable, Sendable, Identifiable, Hashable {
     var id: String
     var name: String
     var sub: String?
+    var about: String?
+    var optional: Bool?
     var on: Bool
     var chosen: Bool?
     var state: String?

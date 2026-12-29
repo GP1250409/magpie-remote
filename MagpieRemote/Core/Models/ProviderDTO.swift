@@ -272,6 +272,8 @@ struct ProviderDTO: Codable, Sendable, Identifiable, Hashable {
     var agentChoices: [AgentAccountChoiceDTO]?
     /// agy CLI 仅切换模式下的自动低配额切换开关及等待状态。
     var autoSwitch: Bool?
+    /// 仅切换模式下优先切换目标（`""` 为列表顺序，`"soonest"` 为周额度最先重置优先）。
+    var switchNext: String?
     var agyWait: AgyWaitDTO?
     /// AWS Bedrock / Volcengine / Tencent 访问密钥状态。
     var accessKey: AccessKeyDTO?

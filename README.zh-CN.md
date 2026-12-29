@@ -34,6 +34,15 @@
 - **流畅跟手** — `@Observable` 单向数据流配合分层渲染，120Hz ProMotion 下长列表滚动依然稳定。
 - **安全纯净** — 零第三方依赖；Web Key 与密码保存在系统 Keychain，网络访问仅用原生 `URLSession`。
 
+## v0.7.3 更新速览
+
+同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7900` → `v0.1.7940`**（自 `v0.1.7899`，共 39 个正式 Release / 113 个提交）：
+
+- **Codex 压缩触发点模型（`codexAsyncAt`）**：新增 `CodexAsyncPointsDTO` 与 `SettingsDTO.codexAsyncAt`，兼容后台/常规压缩触发点、推荐百分比与配置覆盖来源字段。
+- **仅切换模式换号顺序（`switchNext`）**：`ProviderDTO` 新增 `switchNext` 并接入 `POST /api/provider/switchnext`，Codex / Claude 仅切换模式下支持在「列表顺序」与「最先重置」之间切换。
+- **插件漏洞安全版本提示（`safeFrom`）**：`PluginEntryDTO` 新增 `safeFrom`，插件详情页在存在漏洞且已暂停转发请求时显示升级提醒横幅。
+- **可选内置插件元数据（`optional` / `about`）**：`BuiltinPluginDTO` 补齐 `optional` 与 `about` 字段，兼容 Skydive 等按需安装的可选内置插件。
+
 ## v0.7.2 更新速览
 
 同步上游 [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`**（基于已包含 `v0.1.7754`–`v0.1.7770` 的 `v0.7.1`）：

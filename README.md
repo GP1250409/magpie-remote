@@ -34,6 +34,15 @@
 - **Smooth and responsive** — `@Observable` unidirectional data flow with layered rendering; long lists stay stable at 120Hz ProMotion.
 - **Secure and clean** — zero third-party dependencies; Web Keys and passwords live in the system Keychain, and networking uses native `URLSession`.
 
+## v0.7.3 Highlights
+
+Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7900` → `v0.1.7940`** (from `v0.1.7899`, 39 releases / 113 commits):
+
+- **Codex Compaction Points (`codexAsyncAt`)** — Adds `CodexAsyncPointsDTO` and `SettingsDTO.codexAsyncAt` for background vs. normal compaction thresholds, recommended percentage, and config override source.
+- **Account Switch Order (`switchNext`)** — Adds `ProviderDTO.switchNext` and `POST /api/provider/switchnext` picker (`List order` / `Resets soonest`) for Codex and Claude under Only-switch mode.
+- **Plugin Vulnerability Notice (`safeFrom`)** — Adds `PluginEntryDTO.safeFrom` and displays an amber update warning banner on plugin details when magpie pauses traffic to an unsafe version.
+- **Optional Built-In Plugins (`optional` / `about`)** — Adds `optional` and `about` fields to `BuiltinPluginDTO` to match optional built-ins such as Skydive.
+
 ## v0.7.2 Highlights
 
 Synced with upstream [yetone/magpie](https://github.com/yetone/magpie) **`v0.1.7771` → `v0.1.7899`** (on top of `v0.7.1`, which already included `v0.1.7754`–`v0.1.7770`):
