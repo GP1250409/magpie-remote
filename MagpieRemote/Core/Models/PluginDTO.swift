@@ -10,6 +10,8 @@ struct PluginsResponseDTO: Codable, Sendable {
     var registry: PluginRegistryDTO?
     var leftovers: [PluginLeftoverDTO]?
     var jsRoutings: [JSRoutingDTO]?
+    /// 各插件当前正在等待响应的 registry/git 主机（`spec -> host`）。
+    var waiting: [String: String]?
     var error: String?
 
     init(
@@ -21,6 +23,7 @@ struct PluginsResponseDTO: Codable, Sendable {
         registry: PluginRegistryDTO? = nil,
         leftovers: [PluginLeftoverDTO]? = nil,
         jsRoutings: [JSRoutingDTO]? = nil,
+        waiting: [String: String]? = nil,
         error: String? = nil
     ) {
         self.plugins = plugins
@@ -31,6 +34,7 @@ struct PluginsResponseDTO: Codable, Sendable {
         self.registry = registry
         self.leftovers = leftovers
         self.jsRoutings = jsRoutings
+        self.waiting = waiting
         self.error = error
     }
 
@@ -44,11 +48,12 @@ struct PluginsResponseDTO: Codable, Sendable {
         self.registry = try? container.decodeIfPresent(PluginRegistryDTO.self, forKey: .registry)
         self.leftovers = try? container.decodeIfPresent([PluginLeftoverDTO].self, forKey: .leftovers)
         self.jsRoutings = try? container.decodeIfPresent([JSRoutingDTO].self, forKey: .jsRoutings)
+        self.waiting = try? container.decodeIfPresent([String: String].self, forKey: .waiting)
         self.error = try? container.decodeIfPresent(String.self, forKey: .error)
     }
 
     enum CodingKeys: String, CodingKey {
-        case plugins, bun, bunVersion, mirror, picker, registry, leftovers, jsRoutings, error
+        case plugins, bun, bunVersion, mirror, picker, registry, leftovers, jsRoutings, waiting, error
     }
 }
 
@@ -114,6 +119,12 @@ struct PluginEntryDTO: Codable, Sendable, Identifiable, Hashable {
     /// 封号风险声明（`risk` / `riskNote`）。
     var risk: Bool?
     var riskNote: String?
+    /// 恶意软件安全公告阻断标记（`plugin.Malware`）。
+    var malware: PluginMalwareDTO?
+    /// 修复已知安全漏洞的最低安全版本；设置后 magpie 在更新前暂停向该插件转发请求。
+    var safeFrom: String?
+    /// 供应商申请 API Key 的链接（部分订阅插件返回）。
+    var keysUrl: String?
     var autoUpdated: PluginUpdatedDTO?
     var clashes: [PluginClashDTO]?
     var panelReads: [String]?
@@ -146,7 +157,7 @@ struct PluginEntryDTO: Codable, Sendable, Identifiable, Hashable {
         case spec, name, ownName, version, latest, icon, error, off, providers, tools
         case isGateway, isMiddleware, isAgent, isPage, isPrivacy, hooks, readsSkills
         case packageName = "package", serves, moved, commit, head, named
-        case gatewayOnly, middlewareOnly, inMagpieOnly, auto, autoWanted, pinned, idle, risk, riskNote
+        case gatewayOnly, middlewareOnly, inMagpieOnly, auto, autoWanted, pinned, idle, risk, riskNote, malware, safeFrom, keysUrl
         case autoUpdated, clashes, panelReads
         case options, optionsExample
     }
@@ -165,6 +176,20 @@ struct PluginScanSummaryDTO: Codable, Sendable, Hashable {
     var notes: Int?
     var more: Int?
     var off: Bool?
+}
+
+/// 被上游安全公告标记为恶意软件的插件包信息（`plugin.Malware`）。
+struct PluginMalwareDTO: Codable, Sendable, Hashable {
+    var package: String
+    var version: String
+    var id: String?
+    var url: String?
+    var title: String?
+
+    var referenceLabel: String {
+        if let id, !id.isEmpty { return id }
+        return url ?? ""
+    }
 }
 
 /// 插件声明的冲突警告（`pluginClashJSON`）。
@@ -227,6 +252,7 @@ struct PluginListingDTO: Codable, Sendable, Identifiable {
     var stars: Int?
     var risk: Bool?
     var riskNote: String?
+    var malware: PluginMalwareDTO?
 
     var id: String { packageName }
 
@@ -237,6 +263,37 @@ struct PluginListingDTO: Codable, Sendable, Identifiable {
         if let en = summary?["en"], !en.isEmpty { return en }
         if let description = npm?.description, !description.isEmpty { return description }
         return ""
+    }
+
+    private static let xingchiRiskNote = String(localized: "星驰官方公告提醒勿通过 magpie 等本地网关接入，协议转换、轮换密钥或省略会话 ID 可能触发自动封号，请使用可承受损失的账号。")
+
+    /// 对齐上游 `riskmark.js` 与 `plugin_risk.go` 的安装前封号风险提示：内置已知插件即使服务端未返回 `risk: true` 也标注风险。
+    private static let knownRiskyPackages: [String: String] = [
+        "opencode-teleagent-auth": String(localized: "TeleAgent 曾封禁通过插件反代使用的账号，请使用可承受损失的账号。"),
+        "@johorion/magpie-teleagent": String(localized: "TeleAgent 曾封禁通过插件反代使用的账号，请使用可承受损失的账号。"),
+        "magpie-plugin-freemodel": xingchiRiskNote,
+        "magpie-plugin-gateways": xingchiRiskNote,
+        "magpie-plugin-juhe": xingchiRiskNote,
+        "magpie-plugin-xin-om": xingchiRiskNote,
+        "@magpie-community/opencode-agy-cli-auth": String(localized: "Google 可能封禁在其他 Agent 中使用的 Antigravity 账号，请使用可承受损失的账号。"),
+        "@magpie-community/opencode-agy-tui-auth": String(localized: "Google 可能封禁在其他 Agent 中使用的 Antigravity 账号，请使用可承受损失的账号。"),
+        "@magpie-community/opencode-commandcode-auth": String(localized: "Go 计划通过非公开接口接入，可能被视为违反条款而封号，请使用可承受损失的账号。"),
+        "@magpie-community/opencode-factory-auth": String(localized: "Factory 仅向自家 Droid CLI 提供该服务，模拟客户端调用可能触发封号。"),
+        "@magpie-community/opencode-mimo-auth": String(localized: "小米仅向自家 MiMo 应用提供该服务，模拟客户端调用可能触发封号。"),
+        "@magpie-community/opencode-qoder-auth": String(localized: "Qoder 无公开 API，模拟桌面端签名请求可能被视为第三方调用而封号。"),
+        "@magpie-community/opencode-workbuddy-auth": String(localized: "腾讯可能封禁在 WorkBuddy 之外使用的账号，请使用可承受损失的账号。"),
+        "@magpie-community/opencode-zcode-auth": String(localized: "智谱可能封禁在 ZCode 应用之外使用的 Start Plan 账号（405 / 3012）。"),
+        "@magpie-community/opencode-zed-auth": String(localized: "Zed 仅向自家编辑器提供该模型服务，模拟编辑器请求可能触发封号。")
+    ]
+
+    var effectiveRiskNote: String? {
+        if packageName.lowercased().contains("xingchi") { return Self.xingchiRiskNote }
+        if let known = Self.knownRiskyPackages[packageName] { return known }
+        if risk == true {
+            if let riskNote, !riskNote.isEmpty { return riskNote }
+            return String(localized: "插件作者提示该服务商可能封禁在官方应用外使用的账号。")
+        }
+        return nil
     }
 
     var kindLabel: String? {
@@ -253,7 +310,7 @@ struct PluginListingDTO: Codable, Sendable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case packageName = "package", name, icon, providers, community, replaces, kind, summary, npm
-        case homepage, stars, risk, riskNote
+        case homepage, stars, risk, riskNote, malware
     }
 }
 
@@ -386,6 +443,8 @@ struct BuiltinPluginDTO: Codable, Sendable, Identifiable, Hashable {
     var id: String
     var name: String
     var sub: String?
+    var about: String?
+    var optional: Bool?
     var on: Bool
     var chosen: Bool?
     var state: String?

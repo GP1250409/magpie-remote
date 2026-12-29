@@ -18,9 +18,14 @@ struct GatewayKeyDTO: Codable, Sendable, Identifiable, Hashable {
     var issues: Bool?
     var maxConcurrency: Int?
     var noQueue: Bool?
+    var skydiveMinutes: Int?
+    var skydiveUsed: Int?
     var serviceTier: String?
+    var effortMin: String?
+    var effortMax: String?
     var redact: String?
     var memory: Bool?
+    var usage: Bool?
     var library: String?
     var routing: String?
     var expires: String?
@@ -375,6 +380,8 @@ struct GatewayModelDTO: Codable, Sendable, Identifiable, Hashable {
     var account: Bool?
     var key: Bool?
     var plan: String?
+    /// 媒体/API 模型在提供商编辑页被取消勾选时为 true（仍可选，但在选择器中折叠）。
+    var unticked: Bool?
 
     var displayName: String { (name?.isEmpty == false ? name! : id) }
 }
